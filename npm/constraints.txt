@@ -2,7 +2,7 @@
 #   uv pip compile pyproject.toml --extra eval --universal --only-binary :all: --exclude-newer 2026-11-22T10:30:54Z
 annotated-types==0.8.0
     # via pydantic
-psycopg==3.3.6
+psycopg==3.3.9
     # via agentbreeder (pyproject.toml)
 psycopg-binary==3.3.6 ; implementation_name != 'pypy'
     # via psycopg
