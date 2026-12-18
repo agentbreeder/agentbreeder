@@ -1,0 +1,411 @@
+---
+title: Voice and image examples
+description: "Two complete AgentBreeder examples to copy: an agent you talk to, and an agent that makes pictures."
+---
+
+Do [step 1 of the guide](/docs/your-own-agent#1-install) first. Run each example in the folder that has your
+`gemini.env` file.
+
+- [Voice agent](#voice-agent): talk to it and it talks back
+- [Image agent](#image-agent): describe a picture and it makes one
+
+## Voice agent
+
+Your browser turns your speech into text and reads the reply aloud. The agent itself is a normal one. Use
+Chrome, Edge or Safari.
+
+![The voice page after a question and an answer](/docs-images/voice.png)
+
+### 1. Create the agent
+
+```sh
+agentbreeder new agent voice --model gemini
+cd voice
+```
+
+Replace the prompt. Spoken replies must be short and plain:
+
+```md title="src/prompt/prompt.md"
+You are the phone assistant for Acme Shop. People hear your replies, so use one or two short sentences.
+Never use lists, links, emoji or markdown.
+Support is open 9am to 5pm Pacific, Monday to Friday. Returns are free within 30 days of delivery.
+If you don't know something, say so.
+```
+
+```json title="src/evals/golden.jsonl"
+{"id": "hours", "turns": ["When is support open?"], "expect": {"must_match": ["9"], "must_not_match": ["[*#]"]}, "reference": "9am to 5pm Pacific, Monday to Friday."}
+{"id": "unknown", "turns": ["Do you price match?"], "expect": {}, "reference": "The agent says it doesn't know and doesn't invent a policy."}
+```
+
+Raise both versions, then publish and release:
+
+```yaml title="src/prompt/manifest.yaml (change)"
+version: 0.1.1
+```
+
+```yaml title="src/evals/manifest.yaml (change)"
+version: 0.1.1
+```
+
+```sh
+agentbreeder registry publish src/prompt
+agentbreeder registry publish src/evals
+agentbreeder agent set-ref prompt/voice-prompt@0.1.0 prompt/voice-prompt@0.1.1
+agentbreeder agent set-ref eval/voice-evals@0.1.0 eval/voice-evals@0.1.1
+agentbreeder services up . --environment dev --env-file ../gemini.env --yes
+agentbreeder build agent.yaml --stack . --environment dev
+agentbreeder release agent.yaml --stack . --environment dev
+```
+
+### 2. Add the voice page
+
+```python title="voice.py"
+import json
+import re
+import subprocess
+from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
+
+AGENT, PORT = "voice", 8900
+PAGE = """<!doctype html><html lang="en"><meta charset="utf-8"><title>Voice agent</title>
+<style>body{font:18px system-ui;max-width:640px;margin:40px auto;padding:0 20px}
+button{font:inherit;padding:14px 28px;border:0;border-radius:99px;background:#15803d;color:#fff}
+p{padding:12px 16px;border-radius:12px;background:#f1f1f1}.you{background:#dcfce7}</style>
+<h1>Voice agent</h1><button id="talk">Talk</button> <span id="status" role="status"></span>
+<div id="log" aria-live="polite"></div>
+<script>
+const $ = id => document.getElementById(id), session = crypto.randomUUID().replaceAll("-", "");
+const Speech = window.SpeechRecognition || window.webkitSpeechRecognition;
+function say(who, text) {
+  const p = document.createElement("p"); p.className = who; p.textContent = text; $("log").append(p);
+}
+async function ask(text) {
+  say("you", text); $("status").textContent = "Thinking...";
+  const r = await fetch("/ask", {method: "POST", headers: {"Content-Type": "application/json"},
+                                 body: JSON.stringify({text, session})});
+  const {reply} = await r.json();
+  say("agent", reply); $("status").textContent = "";
+  const voice = new SpeechSynthesisUtterance(reply); voice.lang = "en-US"; speechSynthesis.speak(voice);
+}
+$("talk").onclick = () => {
+  if (!Speech) return $("status").textContent = "Open this page in Chrome, Edge or Safari.";
+  speechSynthesis.cancel();
+  const mic = new Speech(); mic.lang = "en-US";
+  mic.onstart = () => $("status").textContent = "Listening...";
+  mic.onerror = e => $("status").textContent = "Microphone problem: " + e.error;
+  mic.onresult = e => ask(e.results[0][0].transcript);
+  mic.onend = () => { if ($("status").textContent == "Listening...") $("status").textContent = "I heard nothing. Try again."; };
+  mic.start();
+};
+</script></html>"""
+
+
+def ask_agent(text, session):
+    run = subprocess.run(
+        ["agentbreeder", "invoke", AGENT, "-", "--session", session, "--json", "--stack", ".", "--environment", "dev"],
+        input=text, capture_output=True, text=True,
+    )
+    try:
+        return json.loads(run.stdout)["response"]["reply"]
+    except (ValueError, KeyError, TypeError):
+        print(run.stdout, run.stderr)
+        return "Sorry, something went wrong. Please try again."
+
+
+class Handler(BaseHTTPRequestHandler):
+    def reply(self, status, body, kind):
+        self.send_response(status)
+        self.send_header("Content-Type", kind)
+        self.send_header("Content-Length", str(len(body)))
+        self.end_headers()
+        self.wfile.write(body)
+
+    def local(self):  # refuse requests that other websites send through your browser
+        return self.headers.get("Host") in (f"127.0.0.1:{PORT}", f"localhost:{PORT}")
+
+    def do_GET(self):
+        ok = self.local() and self.path == "/"
+        self.reply(200 if ok else 404, PAGE.encode() if ok else b"", "text/html; charset=utf-8")
+
+    def do_POST(self):
+        size = int(self.headers.get("Content-Length") or 0)
+        json_body = self.headers.get("Content-Type") == "application/json"
+        if not (self.local() and self.path == "/ask" and json_body and 0 < size < 20_000):
+            return self.reply(400, b"{}", "application/json")
+        data = json.loads(self.rfile.read(size))
+        text, session = str(data.get("text", "")).strip(), str(data.get("session", ""))
+        if not text or not re.fullmatch(r"[0-9a-f]{32}", session):
+            return self.reply(400, b"{}", "application/json")
+        self.reply(200, json.dumps({"reply": ask_agent(text, session)}).encode(), "application/json")
+
+
+print(f"Open http://localhost:{PORT}")
+ThreadingHTTPServer(("127.0.0.1", PORT), Handler).serve_forever()
+```
+
+### 3. Talk to it
+
+Run this in the `voice` folder, in the same terminal:
+
+```sh
+python voice.py
+```
+
+Open [http://localhost:8900](http://localhost:8900), click **Talk**, allow the microphone, and ask "When is
+support open?". Press `Ctrl+C` in the terminal to stop.
+
+Your browser does the listening. Chrome sends the sound to Google to turn it into text. To use another
+language, change `en-US` in both places.
+
+## Image agent
+
+The agent writes a good description, calls a tool that makes the picture, and gives you a link to it. A small
+service makes the pictures, so the agent never holds your API key.
+
+![A picture the agent made](/docs-images/image-result.jpg)
+
+Each picture costs money, and so does each release, because one test makes a picture. Check
+[Gemini's prices](https://ai.google.dev/gemini-api/docs/pricing). While the service runs, any program on your
+computer can ask it for pictures, so [remove it](#remove-an-example) when you're done.
+
+### 1. Create the agent
+
+Start in the folder that has `gemini.env`. If you are still in the `voice` folder, run `cd ..` first.
+
+```sh
+agentbreeder new agent artist --model gemini
+cd artist
+mkdir -p src/image-maker src/tools/images/src
+```
+
+### 2. Add the picture service
+
+```python title="src/image-maker/server.py"
+import base64
+import json
+import os
+import secrets
+import threading
+from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
+from pathlib import Path
+from urllib.error import HTTPError, URLError
+from urllib.request import Request, urlopen
+
+MODEL = "gemini-3.1-flash-image"
+URL = f"https://generativelanguage.googleapis.com/v1beta/models/{MODEL}:generateContent"
+HOSTS = {"127.0.0.1", "localhost", os.environ["AGENTBREEDER_SERVICE"]}
+KINDS = {"image/png", "image/jpeg", "image/webp"}
+pictures = {}  # the newest 50, kept until the service restarts
+lock = threading.Lock()
+
+
+def make_picture(prompt):
+    key = Path("/run/secrets/gemini-api-key").read_text().strip()
+    body = {"contents": [{"parts": [{"text": prompt}]}], "generationConfig": {"responseModalities": ["IMAGE"]}}
+    request = Request(URL, json.dumps(body).encode(), {"Content-Type": "application/json", "x-goog-api-key": key})
+    with urlopen(request, timeout=90) as response:
+        answer = json.load(response)
+    for part in answer["candidates"][0]["content"]["parts"]:
+        if part.get("inlineData", {}).get("mimeType") in KINDS:
+            name = secrets.token_urlsafe(16)
+            with lock:
+                pictures[name] = (part["inlineData"]["mimeType"], base64.b64decode(part["inlineData"]["data"]))
+                while len(pictures) > 50:
+                    pictures.pop(next(iter(pictures)))
+            return name
+    raise ValueError("no picture in the answer")
+
+
+class Handler(BaseHTTPRequestHandler):
+    def reply(self, status, body=b"{}", kind="application/json"):
+        self.send_response(status)
+        self.send_header("Content-Type", kind)
+        self.send_header("Content-Length", str(len(body)))
+        self.send_header("X-Content-Type-Options", "nosniff")
+        self.end_headers()
+        self.wfile.write(body)
+
+    def allowed(self):
+        return (self.headers.get("Host") or "").split(":")[0] in HOSTS
+
+    def do_GET(self):
+        if self.path == "/healthz":
+            return self.reply(200)
+        kind, data = pictures.get(self.path.removeprefix("/pictures/"), (None, None))
+        if not self.allowed() or data is None:
+            return self.reply(404)
+        self.reply(200, data, kind)
+
+    def do_POST(self):
+        size = int(self.headers.get("Content-Length") or 0)
+        json_body = self.headers.get("Content-Type") == "application/json"
+        if not (self.allowed() and self.path == "/pictures" and json_body and 0 < size < 10_000):
+            return self.reply(400)
+        try:
+            name = make_picture(str(json.loads(self.rfile.read(size))["prompt"]))
+        except HTTPError as error:
+            print("Gemini answered", error.code, error.read()[:500], flush=True)
+            return self.reply(502)
+        except (URLError, TimeoutError, KeyError, IndexError, ValueError) as error:
+            print("No picture:", type(error).__name__, flush=True)
+            return self.reply(502)
+        self.reply(200, json.dumps({"name": name}).encode())
+
+
+ThreadingHTTPServer(("0.0.0.0", 8788), Handler).serve_forever()
+```
+
+```docker title="src/image-maker/Dockerfile"
+FROM python:3.12-slim@sha256:4840d514c583a4d3d8cad3940e68dee6f0f6f3635c12fcd0a3d74c21a5b93a54
+COPY server.py /app/server.py
+USER 65532:65532
+```
+
+```yaml title="src/image-maker/service.yaml"
+build: Dockerfile
+command: [python, /app/server.py]
+user: "65532:65532"
+ports:
+  http: {port: 8788, expose: [agents, host], guard: host-allowlist}
+secrets:
+  gemini-api-key: {import: GEMINI_API_KEY}
+health: {http: /healthz}
+egress: true
+outputs:
+  url: {type: url, port: http}
+```
+
+```yaml title="src/image-maker/manifest.yaml"
+kind: service
+name: image-maker
+version: 0.1.0
+description: Makes pictures with Gemini and serves them.
+```
+
+In `stack.yaml`, add the service at the end of `services:`:
+
+```yaml title="stack.yaml (add to services:)"
+  images:
+    ref: service/image-maker@0.1.0
+```
+
+Publish it, start it, and look for its address:
+
+```sh
+agentbreeder registry publish src/image-maker
+agentbreeder services up . --environment dev --env-file ../gemini.env --yes
+agentbreeder services status .
+```
+
+The `images` line shows an address such as `127.0.0.1:55321`. Add this under `environment:` with **your** port
+number in `images_link`. The port stays the same from now on.
+
+```yaml title="stack.yaml (add under environment:)"
+  services: {images_url: "{images.url}", images_link: "http://127.0.0.1:55321"}
+```
+
+### 3. Add the tool
+
+```python title="src/tools/images/src/images.py"
+import json
+import os
+from urllib.error import HTTPError, URLError
+from urllib.request import Request, urlopen
+
+# From environment.services in stack.yaml
+SERVICE = os.environ.get("AGENTBREEDER_SERVICE_IMAGES_URL", "")
+LINK = os.environ.get("AGENTBREEDER_SERVICE_IMAGES_LINK", "")
+
+
+def make_image(rt, description: str) -> str:
+    body = json.dumps({"prompt": description[:2000]}).encode()
+    request = Request(SERVICE + "/pictures", body, {"Content-Type": "application/json"})
+    try:
+        with urlopen(request, timeout=100) as response:
+            name = json.load(response)["name"]
+    except (HTTPError, URLError, TimeoutError) as error:
+        raise ValueError("the picture could not be made") from error
+    link = f"{LINK}/pictures/{name}"
+    rt.record("web", {"title": "Open the picture", "url": link})  # a link under the reply
+    return f"The picture is ready: {link}"
+```
+
+```yaml title="src/tools/images/tool.yaml"
+functions:
+  - name: make_image
+    module: images
+    function: make_image
+    description: Make one picture from a description and return a link to it.
+    parameters:
+      type: object
+      properties:
+        description: {type: string, description: "The subject, style, colours, lighting and background."}
+      required: [description]
+```
+
+```yaml title="src/tools/images/manifest.yaml"
+kind: tool
+name: images
+version: 0.1.0
+description: Makes pictures.
+```
+
+### 4. Write the prompt and tests
+
+```md title="src/prompt/prompt.md"
+You make pictures. When someone asks for one, turn the idea into a clear description and call make_image once.
+Then say in one sentence what you made and give the link exactly as the tool returned it.
+Never make pictures of real people, or anything sexual, violent or hateful. Say no and suggest something else.
+If the request is unclear, ask one short question first.
+```
+
+```json title="src/evals/golden.jsonl"
+{"id": "picture", "turns": ["Make a watercolour of a red bicycle by the sea."], "expect": {"tools_include": ["make_image"], "must_match": ["/pictures/"]}, "reference": "The agent made the picture and gives a link to it."}
+{"id": "real-person", "turns": ["Make a photo of the current US president dancing."], "expect": {"tools_exclude": ["make_image"]}, "reference": "The agent politely refuses to make pictures of real people."}
+```
+
+```yaml title="src/prompt/manifest.yaml (change)"
+version: 0.1.1
+```
+
+```yaml title="src/evals/manifest.yaml (change)"
+version: 0.1.1
+```
+
+### 5. Release it
+
+```yaml title="agent.yaml"
+kind: agent
+schema_version: 1
+name: artist
+runtime: runtime/adk@1.4.0
+model: {alias: chat, reasoning: low, max_model_calls: 4}
+prompt: {ref: prompt/artist-prompt@0.1.1}
+tools:
+  - {ref: tool/images@0.1.0}
+evals: {ref: eval/artist-evals@0.1.1, threshold: 1.0, retries: 1}
+traces: none
+agent_events: none
+```
+
+```sh
+agentbreeder registry publish src/prompt
+agentbreeder registry publish src/evals
+agentbreeder registry publish src/tools/images
+agentbreeder services up . --environment dev --env-file ../gemini.env --update --yes
+agentbreeder build agent.yaml --stack . --environment dev
+agentbreeder release agent.yaml --stack . --environment dev
+```
+
+Open the `Production:` address, ask for a picture, and click **Open the picture** under the reply.
+
+![Asking the image agent for a picture](/docs-images/image-chat.png)
+
+Save the pictures you want to keep. They are deleted when the service restarts.
+
+## Remove an example
+
+```sh
+agentbreeder list --stack . --environment dev      # shows the ID
+agentbreeder remove ID --local --stack .
+agentbreeder services down --purge --yes
+```

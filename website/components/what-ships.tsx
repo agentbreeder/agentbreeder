@@ -4,7 +4,7 @@ import { CheckIcon, CircleIcon } from './icons';
 // Every "works" row was exercised end to end against main (macOS, Docker Desktop) on
 // 2026-11-07, unless the row says otherwise. Rows titled "On main, coming in 3.0.0a4" are not in
 // a published package; the release lane relabels them after the public-registry run. Keep this list in step with
-// content/docs/index.mdx and ARCHITECTURE.md: claim nothing here that a test run hasn't shown.
+// ARCHITECTURE.md: claim nothing here that a test run hasn't shown.
 const WORKS: { title: string; detail: string }[] = [
   {
     title: 'Preview: install from PyPI and npm',

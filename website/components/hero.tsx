@@ -212,8 +212,8 @@ export function Hero() {
                 </span>
               </div>
               <div className="flex flex-col items-stretch gap-3 sm:flex-row sm:items-center">
-                <Link href="/docs/install" className="ab-btn ab-btn-primary">
-                  Run the local demo
+                <Link href="/docs" className="ab-btn ab-btn-primary">
+                  Create your first agent
                 </Link>
                 <a
                   href="https://github.com/agentbreeder/agentbreeder"

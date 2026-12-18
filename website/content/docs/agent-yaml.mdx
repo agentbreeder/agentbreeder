@@ -1,136 +1,72 @@
 ---
-title: Build from agent.yaml
-description: "Describe an agent as versioned registry references, build its image with the ADK runtime, and release it only after its eval set passes."
+title: Settings
+description: "The fields in agent.yaml, how to switch models, and the commands you'll use most."
 ---
 
-import { Callout } from 'fumadocs-ui/components/callout';
-
-<Callout type="warn" title="Preview">
-  Run end to end on macOS with Docker Desktop: Northwind released 61/61 on `runtime/adk@1.3.0`
-  (2026-11-15), and the `new agent` starter released 2/2 on `runtime/adk@1.4.0` (2026-11-16), each
-  from a wheel built from its pull request's branch before merge. An agent's endpoint is not authenticated and is published on
-  loopback only.
-</Callout>
-
-```sh
-agentbreeder new agent hello --model gemini      # writes agent.yaml, stack.yaml, prompt and evals
-agentbreeder next hello                          # where the project is, and the command to run next
-```
-
-An `agent.yaml` says what an agent is made of: a runtime, a model alias, a prompt, knowledge,
-tools, MCP servers, memory and evals. Each is a [registry](/docs/registry) reference
-(`kind/name@X.Y.Z`). You write no agent Python: the runtime and the tool packages provide the
-code.
-
-It is not the [deploy manifest](/docs/manifest): `build` turns it into an image and a manifest,
-which then deploy through the [identity gate](/docs/identity-gate). It is environment-neutral:
-the model gateway, services, secret bindings and identities come from the operator config, and
-nothing in the file can grant a permission or raise a limit.
+## agent.yaml
 
 ```yaml
 kind: agent
 schema_version: 1
-name: northwind-support
-runtime: runtime/adk@1.3.0
-model:
-  alias: support-model         # a LiteLLM gateway alias
-  reasoning: low
-  max_model_calls: 4           # the last call has tools switched off
-  budget_usd: 25               # can only lower the operator's ceiling
-  rpm: 120
-prompt: {ref: prompt/northwind-support@1.0.1}
+name: shop
+runtime: runtime/adk@1.4.0
+model: {alias: chat, reasoning: low, max_model_calls: 4, budget_usd: 5}
+prompt: {ref: prompt/shop-prompt@0.1.1}
 knowledge:
-  - {ref: knowledge/northwind-help@1.0.0, top_k: 5, extra_searches: 1}
+  - {ref: knowledge/shop-help@0.1.0, top_k: 5}
 tools:
-  - {ref: tool/orders@1.0.0}
-  - {ref: tool/customer-notes@1.0.0}
-memory: {sessions: postgres, notes: true}
-agent_events: postgres
-traces: otlp
-evals: {ref: eval/northwind-golden@1.0.1, threshold: 1.0, retries: 1}
+  - {ref: tool/orders@0.1.0}
+evals: {ref: eval/shop-evals@0.1.1, threshold: 1.0, retries: 1}
+traces: none
+agent_events: none
 ```
 
-Optional fields: `mcp:` ([MCP tools](/docs/mcp)), `guardrails:`
-([Guardrails](/docs/guardrails)), and, on `main`, coming in 3.0.0a4, `subagents:`, `limits:` and
-`skills:` on `runtime/adk@1.5.0` ([Sub-agents and skills](/docs/subagents-skills)). Also on
-`main`, coming in 3.0.0a4: `runtime:` can pin a runtime for another framework (LangGraph, the
-OpenAI Agents SDK, Deep Agents, CrewAI; see [Frameworks and runtimes](/docs/runtimes)), and
-`registries:` names git repositories that hold registry versions ([Registry](/docs/registry)).
-
-## Starting points
-
-| Command | Writes |
+| Field | What it does |
 |---|---|
-| `new agent NAME --model gemini\|openai\|openrouter\|ollama\|anthropic` | a starter project: prompt, two eval cases, `stack.yaml`, gateway config, `agent.lock` (`anthropic` is config-only, not run; `ollama` ran on `runtime/adk@1.3.0` only) |
-| `new agent NAME --from-spec FILE` | a project from the console's builder spec, with tools, knowledge and MCP servers |
-| `new agent NAME --model PROVIDER --stack-for DIR/agent.yaml` | only `stack.yaml` and the gateway config beside an existing `agent.yaml` |
-| `example northwind` | the Northwind example |
-| `new agent NAME --runtime runtime/langgraph@1.0.0` | on `main`, coming in 3.0.0a4: the starter on another runtime; with Gemini on LangGraph it is verified (macOS), other runtimes are not ([Frameworks and runtimes](/docs/runtimes)) |
-| `new agent NAME --model vertex --vertex-project P --vertex-location L` | on `main`, coming in 3.0.0a4: a plain starter for Vertex AI, config only, never run against Vertex ([Models and gateway](/docs/models)) |
+| `name` | The agent's name. Lower-case letters, digits and `-` |
+| `runtime` | The program that runs the agent. Leave it as it is |
+| `model.alias` | Which model to use, by its name in `stack/litellm/config.yaml` |
+| `model.max_model_calls` | The most model calls for one reply. Use 4 or more with tools |
+| `model.budget_usd` | Stop when this much has been spent |
+| `prompt` | Your instructions |
+| `knowledge` | Documents it can search. `top_k` is how many passages it gets |
+| `tools` | Functions it can call |
+| `evals` | Its tests. `threshold: 1.0` means all must pass |
 
-`--from-spec` has run end to end with Gemini (prompt and evals, one knowledge version, one tool,
-and both), OpenAI (with one knowledge version) and OpenRouter (prompt and evals). Two or more
-tools and MCP servers have not. Provider status is on [Models and gateway](/docs/models).
+`kind/name@version` points to a part you published with `agentbreeder registry publish`.
 
-## Build
+## Use another model
 
-```sh
-agentbreeder build agent.yaml --stack . --environment dev [--locked]
-```
+Choose the provider when you create the agent, and put that provider's key in your env file:
 
-`build` copies and hashes each ref into a build context, writes a data-only config, and runs
-`docker build` with the runtime's fixed Dockerfile: a base image pinned by digest, hash-locked
-requirements, no build arguments and no secrets. It writes the deploy manifest (and a candidate
-manifest when the environment has a candidate identity) and never deploys. `agent.lock` records
-every ref's hash; `--locked` refuses any change.
+| Provider | Create with | Key |
+|---|---|---|
+| Google Gemini | `--model gemini` | `GEMINI_API_KEY` |
+| OpenAI | `--model openai` | `OPENAI_API_KEY` |
+| OpenRouter | `--model openrouter` | `OPENROUTER_API_KEY` |
+| Anthropic (not tested yet) | `--model anthropic` | `ANTHROPIC_API_KEY` |
 
-## The ADK runtime
+## Commands
 
-`runtime/adk` is built on Google ADK and reaches models only through the stack's LiteLLM gateway.
-It keeps sessions in Postgres, injects per-customer notes, runs hybrid pgvector and BM25
-retrieval, loads tool packages, emits OpenInference traces and reads secrets only from mounted
-files. Each version is immutable; newer ones add:
+Run these in your project folder, and add `--stack . --environment dev` to each.
 
-| Version | Adds |
+| Command | What it does |
 |---|---|
-| `1.1.0` | MCP tools through the stack's relay |
-| `1.2.0` | each turn's `cost_usd`; tool events with agent, tool and latency |
-| `1.3.0` | coded model errors with a correlation ID, bounded retries, `fallbacks` and `served_by` |
-| `1.4.0` | `cached_prompt_tokens`, refused unknown tool names, `MODEL_BLOCKED` for a guardrail block |
+| `agentbreeder list` | Show running agents and their IDs |
+| `agentbreeder status ID` | Show an agent's address |
+| `agentbreeder invoke NAME "question"` | Ask it something |
+| `agentbreeder logs ID` | Show its log |
+| `agentbreeder cost` | Show what the model calls cost |
+| `agentbreeder release agent.yaml --rollback` | Go back to the previous version |
 
-The `new agent` starter writes `1.4.0`; Northwind is on `1.3.0`. Unknown-tool refusal in `1.4.0`
-is covered by tests only: no model invented a tool name in the live run.
+## More features
 
-Tools run in the agent's process with its privileges. Customer scoping is enforced by the shipped
-tools' own code, not by an engine boundary. Agents built this way can't run behind the opt-in MCP
-egress sidecar yet.
-
-## Try it before releasing
-
-```sh
-agentbreeder deploy deploy/hello-candidate.deploy.yaml --local --stack . --environment dev
-agentbreeder invoke hello "When is support open?" --candidate --stack . --environment dev
-agentbreeder eval agent.yaml --endpoint http://127.0.0.1:PORT --stack . --environment dev
-```
-
-Then [release](/docs/evals) it: `release` deploys a candidate, runs the eval set and promotes the
-exact image only if it passes.
-
-## Try it: Northwind
-
-[`src/agentbreeder/examples/northwind`](https://github.com/agentbreeder/agentbreeder/tree/main/src/agentbreeder/examples/northwind)
-is a customer support agent with knowledge search, memory, order lookup, staff-approved
-cancellations, web search and escalation, about 35 lines of `agent.yaml`. Its services come from
-its `stack.yaml` ([Backing services](/docs/services)). It needs `GEMINI_API_KEY` and
-`TAVILY_API_KEY`; `OPENROUTER_API_KEY` is optional, for its fallback. A release (61 cases) and
-six more turns came to about $0.26 in LiteLLM's estimate.
-
-```sh
-agentbreeder example northwind && cd northwind
-agentbreeder services up . --environment dev --env-file ~/.env --yes
-agentbreeder release agent.yaml --stack . --environment dev
-```
-
-The canonical docs are
-[agent-yaml.md](https://github.com/agentbreeder/agentbreeder/blob/main/docs/agent-yaml.md) and
-[registry.md](https://github.com/agentbreeder/agentbreeder/blob/main/docs/registry.md).
+These are documented for developers on GitHub:
+[tests](https://github.com/agentbreeder/agentbreeder/blob/main/docs/evals.md) ·
+[parts and versions](https://github.com/agentbreeder/agentbreeder/blob/main/docs/registry.md) ·
+[databases, gateways, guardrails and MCP](https://github.com/agentbreeder/agentbreeder/blob/main/docs/services.md) ·
+[traces](https://github.com/agentbreeder/agentbreeder/blob/main/docs/traces.md) ·
+[other frameworks](https://github.com/agentbreeder/agentbreeder/blob/main/docs/runtimes.md) ·
+[identity checks and approvals](https://github.com/agentbreeder/agentbreeder/blob/main/docs/identity-gate.md) ·
+[Kubernetes](https://github.com/agentbreeder/agentbreeder/blob/main/docs/kubernetes.md) ·
+[every command](https://github.com/agentbreeder/agentbreeder/blob/main/docs/commands.md)
