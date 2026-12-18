@@ -124,7 +124,7 @@ export function Nav() {
               <GitHubIcon />
               <span className="hidden lg:inline">GitHub</span>
             </a>
-            <Link href="/docs/install" className="ab-btn ab-btn-primary">
+            <Link href="/docs" className="ab-btn ab-btn-primary">
               Get started
             </Link>
           </div>
@@ -196,7 +196,7 @@ export function Nav() {
                 <GitHubIcon />
                 GitHub
               </a>
-              <Link href="/docs/install" onClick={() => close(false)} className="ab-btn ab-btn-primary">
+              <Link href="/docs" onClick={() => close(false)} className="ab-btn ab-btn-primary">
                 Get started
               </Link>
             </div>

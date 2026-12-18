@@ -1,0 +1,214 @@
+---
+title: Add memory, MCP, Graph RAG and more agents
+description: "Copy-and-paste snippets to give your AgentBreeder agent memory, MCP tools, Graph RAG, and specialist agents it can call."
+---
+
+These snippets add to the `shop` agent from [Create an agent](/docs/your-own-agent). Use any you need,
+in any order, then do [Release it](#release-it) once at the end.
+
+| Feature | Works in `3.0.0a3`? |
+|---|---|
+| [Short-term memory](#short-term-memory) | Yes, always on |
+| [Long-term memory](#long-term-memory) | Yes |
+| Vector RAG | Yes. You added it in [step 5](/docs/your-own-agent#5-add-your-documents-rag) |
+| [Graph RAG](#graph-rag) | Not built in. You add it as a tool |
+| [MCP tools](#mcp-tools) | Yes |
+| [Several agents working together](#several-agents-orchestration) | Needs `3.0.0a4`, not released yet |
+| [Agent-to-agent (A2A)](#agent-to-agent-a2a) | No |
+
+## Short-term memory
+
+The agent already remembers the current conversation. You don't need to turn it on.
+
+The chat page keeps one conversation until you press **New chat**. In the terminal, pass the session ID
+that `invoke` prints:
+
+```sh
+agentbreeder invoke shop "And when does it arrive?" --customer cust-001 --session SESSION_ID --stack . --environment dev
+```
+
+## Long-term memory
+
+The agent saves facts about a customer and sees them in later conversations. Add a tool that saves a
+note:
+
+```sh
+mkdir -p src/tools/customer-notes/src
+```
+
+```python title="src/tools/customer-notes/src/customer_notes.py"
+def save_customer_note(rt, note: str) -> str:
+    rt.memory.add_note(rt.customer, note.strip()[:500])
+    return "Saved."
+```
+
+```yaml title="src/tools/customer-notes/tool.yaml"
+functions:
+  - name: save_customer_note
+    module: customer_notes
+    function: save_customer_note
+    description: Remember one lasting fact about this customer, such as a size or preference. Never save passwords or card numbers.
+    parameters:
+      type: object
+      properties:
+        note: {type: string, description: "One short sentence."}
+      required: [note]
+```
+
+```yaml title="src/tools/customer-notes/manifest.yaml"
+kind: tool
+name: customer-notes
+version: 0.1.0
+description: Saves notes about a customer.
+```
+
+```yaml title="agent.yaml (change)"
+memory: {sessions: postgres, notes: true}
+tools:
+  - {ref: tool/orders@0.1.0}
+  - {ref: tool/customer-notes@0.1.0}
+```
+
+Notes belong to a customer ID, so `--customer` (or **Customer ID** on the chat page) must be set.
+
+## Graph RAG
+
+Vector RAG finds text that sounds like the question. A graph answers questions about how things
+connect, like "what fits this camera?". AgentBreeder has no built-in Graph RAG, so give the agent a tool
+that walks a graph:
+
+```sh
+mkdir -p src/tools/product-graph/src
+```
+
+```python title="src/tools/product-graph/src/product_graph.py"
+EDGES = [  # (thing, relation, thing). Replace with a query to your graph or database
+    ("X100 camera", "uses", "B12 battery"),
+    ("B12 battery", "charges with", "C3 charger"),
+    ("X100 camera", "fits", "M4 tripod"),
+]
+
+
+def related_products(rt, name: str) -> str:
+    found, names = [], {name.lower()}
+    for _ in range(2):  # follow links up to two steps away
+        for a, relation, b in EDGES:
+            fact = f"{a} {relation} {b}"
+            if fact not in found and any(n in x.lower() for n in names for x in (a, b)):
+                found.append(fact)
+        names |= {x.lower() for a, r, b in EDGES if f"{a} {r} {b}" in found for x in (a, b)}
+    return "\n".join(found) or f"Nothing is linked to {name}."
+```
+
+```yaml title="src/tools/product-graph/tool.yaml"
+functions:
+  - name: related_products
+    module: product_graph
+    function: related_products
+    description: Find products connected to a product, such as batteries, chargers and accessories that fit it.
+    parameters:
+      type: object
+      properties:
+        name: {type: string, description: "A product name, e.g. X100"}
+      required: [name]
+```
+
+```yaml title="src/tools/product-graph/manifest.yaml"
+kind: tool
+name: product-graph
+version: 0.1.0
+description: Looks up connected products.
+```
+
+```yaml title="agent.yaml (change)"
+tools:
+  - {ref: tool/orders@0.1.0}
+  - {ref: tool/customer-notes@0.1.0}
+  - {ref: tool/product-graph@0.1.0}
+```
+
+## MCP tools
+
+An MCP server gives your agent ready-made tools. The built-in `mcp/github@1.0.0` lets it read GitHub
+issues and files.
+
+Create a
+[fine-grained, read-only token](https://github.com/settings/personal-access-tokens/new) and add it to
+your `gemini.env` file as `GITHUB_MCP_TOKEN=...`. Then:
+
+```yaml title="stack.yaml (add at the end)"
+mcp:
+  github: {ref: mcp/github@1.0.0}
+```
+
+```yaml title="agent.yaml (change)"
+mcp:
+  - {ref: mcp/github@1.0.0, tools: [list_issues]}
+```
+
+Allow the agent to use that tool:
+
+```sh
+agentbreeder mcp grant shop github list_issues
+```
+
+The agent can see every repository the token can see, so limit the token to the ones it needs.
+
+## Several agents (orchestration)
+
+**Needs `3.0.0a4`, which isn't on PyPI yet.** To try it, install from GitHub:
+
+```sh
+pip install "agentbreeder[eval] @ git+https://github.com/agentbreeder/agentbreeder"
+```
+
+Your main agent can ask specialist agents for help. Each has its own prompt and tools. The main agent
+decides who to ask and writes the reply. This example gives the `product-graph` tool to a specialist:
+
+```sh
+mkdir -p src/accessories-prompt
+```
+
+```md title="src/accessories-prompt/prompt.md"
+You are the accessories specialist. Always call related_products before you answer.
+Say which products fit and why, in one or two sentences.
+```
+
+```yaml title="src/accessories-prompt/manifest.yaml"
+kind: prompt
+name: accessories-specialist
+version: 0.1.0
+description: The accessories specialist's prompt.
+```
+
+```yaml title="agent.yaml (change)"
+runtime: runtime/adk@1.5.1
+tools:
+  - {ref: tool/orders@0.1.0}
+subagents:
+  - name: accessories
+    description: Knows which batteries, chargers and accessories fit each product.
+    model: {alias: chat, max_model_calls: 3}
+    prompt: {ref: prompt/accessories-specialist@0.1.0}
+    tools: [{ref: tool/product-graph@0.1.0}]
+```
+
+The main agent now has a tool called `ask_accessories`. You can add up to five specialists. They can't
+call each other. Give each one a tool that the main agent doesn't have, or it may never be asked.
+
+## Agent-to-agent (A2A)
+
+Agents that run separately can't call each other yet. Use specialists, above, instead.
+
+## Release it
+
+Publish each part you added, then release:
+
+```sh
+for part in src/tools/customer-notes src/tools/product-graph; do agentbreeder registry publish $part; done
+agentbreeder services up . --environment dev --env-file ../gemini.env --update --yes
+agentbreeder build agent.yaml --stack . --environment dev
+agentbreeder release agent.yaml --stack . --environment dev
+```
+
+Publish `src/accessories-prompt` too if you added the specialist.

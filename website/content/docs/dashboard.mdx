@@ -1,0 +1,219 @@
+---
+title: Use the dashboard
+description: "Start the AgentBreeder dashboard and create, test, release, chat with, trace and audit agents in your browser."
+---
+
+## Start it
+
+[Install](/docs/install) first, then run this in a terminal and leave it open:
+
+```sh
+agentbreeder up
+```
+
+Your browser opens, signed in. The link works once and lasts five minutes. Press Enter in the terminal for a
+new one. To open a project you already have, use `agentbreeder up shop`.
+
+| Menu | What you do there |
+|---|---|
+| **Home** | Create agents and see the next step |
+| **Agents** | Open an agent: chat, releases, logs, traces |
+| **Build and release** | Build, test and deploy, or roll back |
+| **Registry** | See and edit prompts, tests, tools, documents and MCP servers |
+| **Services** | Start and stop the database and model gateway |
+| **Audit** | See who released what, and when |
+
+## Create an agent
+
+**1.** On **Home**, click **Build an agent**. Type a name, pick a model provider, and write the prompt.
+
+![The Build an agent form](/docs-images/build.png)
+
+**2.** Open the test under **Eval cases**. Write a question and the correct answer. Add more with **Add a
+case**.
+
+![A test with a question, a check and a reference answer](/docs-images/case.png)
+
+**3.** Click **Preview** to see every file, then **Create agent and add project**.
+
+![The preview of the files that will be written](/docs-images/preview.png)
+
+The form can add tools and MCP servers, but not documents. Add those with
+[step 5 of the guide](/docs/your-own-agent#5-add-your-documents-rag).
+
+## Start, test and deploy it
+
+**Home** now shows what to do next.
+
+![The guided path with Model keys as the next step](/docs-images/next.png)
+
+**1.** Click **Add the key**, then **Review and update**. Paste your key and click **Confirm and start**.
+
+![The list of provider keys](/docs-images/keys.png)
+
+**2.** Go to **Build and release** and click **Run release**. This builds the agent, starts a test copy,
+runs your tests, and deploys it only if they pass.
+
+![The Build and release page](/docs-images/release.png)
+
+**3.** Go to **Agents**, open your agent, and click **Try it** to chat.
+
+![Chatting with the agent in Try it](/docs-images/try.png)
+
+## See your agents
+
+**Agents** lists every agent on your computer. Open one to see each stage, from build to production.
+
+![An agent's stages: build, candidate, evals, identity and production](/docs-images/agent.png)
+
+## Registry
+
+The registry keeps every version of every part. Open a part to read it, compare versions, or
+[edit it](/docs/change#in-the-dashboard).
+
+![The tools in the registry](/docs-images/registry.png)
+
+## Evals
+
+**Offline evals** are the tests that run before each release. Open **Agents → your agent → Releases → Eval
+report** to see each test, its result and the reason.
+
+![An eval report](/docs-images/evals.png)
+
+**Online evals** score real chats after they happen. The dashboard doesn't have them. The
+[Northwind example](https://github.com/agentbreeder/agentbreeder/tree/main/src/agentbreeder/examples/northwind)
+includes a service that does, which you can copy. The simple way is to read real chats in **Traces** and
+[turn each bad answer into a test](/docs/debug#turn-a-bad-answer-into-a-test).
+
+## Audit
+
+**Audit** lists every release, deploy and MCP tool call, with who did it and whether it was allowed.
+
+![The audit log](/docs-images/audit.png)
+
+## Tracing
+
+A trace shows each step of a reply: the model calls, the tools used and the time taken. Open
+**Agents → your agent → Traces**.
+
+![Traces for an agent](/docs-images/traces.png)
+
+Tracing is off in a new project. `3.0.0a3` needs a small helper service to turn it on. Run these steps in your
+project folder.
+
+```sh
+mkdir -p src/trace-proxy
+```
+
+```python title="src/trace-proxy/trace_proxy.py"
+import os
+from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
+from pathlib import Path
+from urllib.error import HTTPError, URLError
+from urllib.request import Request, urlopen
+
+
+class Proxy(BaseHTTPRequestHandler):
+    def reply(self, status):
+        self.send_response(status)
+        self.send_header("Content-Length", "2")
+        self.end_headers()
+        self.wfile.write(b"{}")
+
+    def do_GET(self):
+        self.reply(200 if self.path == "/healthz" else 404)
+
+    def do_POST(self):
+        host = (self.headers.get("Host") or "").split(":")[0]
+        size = int(self.headers.get("Content-Length") or 0)
+        if host != "traces" or self.path != "/v1/traces" or not 0 < size < 8_000_000:
+            return self.reply(400)
+        key = Path("/run/secrets/phoenix-ingest-key").read_text().strip()
+        headers = {"Authorization": f"Bearer {key}"}
+        for name in ("Content-Type", "Content-Encoding"):
+            if self.headers.get(name):
+                headers[name] = self.headers[name]
+        request = Request(os.environ["PHOENIX_URL"] + self.path, self.rfile.read(size), headers)
+        try:
+            with urlopen(request, timeout=30) as response:
+                self.reply(response.status)
+        except HTTPError as error:
+            self.reply(error.code)
+        except (URLError, TimeoutError):
+            self.reply(502)
+
+
+ThreadingHTTPServer(("0.0.0.0", 8787), Proxy).serve_forever()
+```
+
+```docker title="src/trace-proxy/Dockerfile"
+FROM python:3.12-slim@sha256:4840d514c583a4d3d8cad3940e68dee6f0f6f3635c12fcd0a3d74c21a5b93a54
+COPY trace_proxy.py /app/trace_proxy.py
+USER 65532:65532
+```
+
+```yaml title="src/trace-proxy/service.yaml"
+build: Dockerfile
+command: [python, /app/trace_proxy.py]
+user: "65532:65532"
+ports:
+  http: {port: 8787, expose: agents, guard: host-allowlist}
+env:
+  PHOENIX_URL: "{inputs.phoenix}"
+inputs:
+  phoenix: {type: url}
+  phoenix-ingest-key: {type: secret}
+health: {http: /healthz}
+outputs:
+  url: {type: url, port: http}
+```
+
+```yaml title="src/trace-proxy/manifest.yaml"
+kind: service
+name: trace-proxy
+version: 0.1.0
+description: Sends the agent's traces to Phoenix.
+```
+
+Replace the `services:` part of `stack.yaml`:
+
+```yaml title="stack.yaml (change)"
+services:
+  postgres:
+    ref: service/postgres-pgvector@1.2.0
+    with: {databases: [app, litellm, phoenix], console_database: app}
+  litellm:
+    ref: service/litellm@1.0.0
+    with: {config: stack/litellm/config.yaml}
+    wire: {database-url: postgres.databases.litellm}
+  phoenix:
+    ref: service/phoenix@1.1.0
+    wire: {database-url: postgres.databases.phoenix}
+  traces:
+    ref: service/trace-proxy@0.1.0
+    wire: {phoenix: phoenix.url, phoenix-ingest-key: phoenix.ingest_key}
+```
+
+Add this line right under `environment:`:
+
+```yaml title="stack.yaml (add under environment:)"
+  services: {traces_url: "{traces.url}/v1/traces"}
+```
+
+Change these two lines in `agent.yaml`:
+
+```yaml title="agent.yaml (change)"
+traces: otlp
+agent_events: postgres
+```
+
+Then apply it:
+
+```sh
+agentbreeder registry publish src/trace-proxy
+agentbreeder services up . --environment dev --env-file ../gemini.env --update --yes
+agentbreeder build agent.yaml --stack . --environment dev
+agentbreeder release agent.yaml --stack . --environment dev
+```
+
+Traces include what customers type. Don't share them.

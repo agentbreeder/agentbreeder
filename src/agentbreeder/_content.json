@@ -1346,7 +1346,7 @@
   },
   "examples/http-agent/Dockerfile": {
    "exec": false,
-   "sha256": "83056b1fda560fe9e70aed2637c7bc53c56afd92da2c9bcb948433057c441d74"
+   "sha256": "4c80fcd4752d68bbf6cbf7d42f527dedce1ddccdacfb05ca29d7e184c630eb63"
   },
   "examples/http-agent/README.md": {
    "exec": false,

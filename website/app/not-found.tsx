@@ -12,7 +12,7 @@ export const metadata: Metadata = {
 const RECOVERY_LINKS = [
   { href: '/', label: 'Home', description: 'Back to the front page' },
   { href: '/docs', label: 'Docs', description: 'Read the documentation' },
-  { href: '/docs/local-deployment', label: 'Local deployment', description: 'Deploy your own image through the gate' },
+  { href: '/docs/your-own-agent', label: 'Create an agent', description: 'Build your first agent, step by step' },
   { href: '/blog', label: 'Blog', description: 'Posts on agents, deploy, and AgentBreeder' },
   { href: '/about', label: 'About', description: 'About AgentBreeder and the project' },
 ];

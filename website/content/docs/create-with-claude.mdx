@@ -1,0 +1,76 @@
+---
+title: Create an agent with Claude or your IDE
+description: "Describe the agent you want, paste one prompt into Claude Code or your IDE's AI assistant, and get a tested, running agent."
+---
+
+## 1. Make a folder and save your key
+
+Start Docker, then run this in a terminal:
+
+```sh
+mkdir my-agent && cd my-agent
+```
+
+Run this line, then paste your [Gemini key](https://aistudio.google.com/apikey). Nothing shows while you paste:
+
+```sh
+printf 'Paste your key, then press Enter: '; read -rs KEY; echo "GEMINI_API_KEY=$KEY" > gemini.env; unset KEY; chmod 600 gemini.env
+```
+
+Never paste the key into a chat. The assistant only needs to know the file's name.
+
+## 2. Open the folder
+
+- **Claude Code:** run `claude` in that folder.
+- **Cursor, VS Code or another IDE:** choose **File → Open Folder**, then open the AI chat in agent
+  mode, so it can edit files and run commands.
+
+## 3. Paste this prompt
+
+Change the first four lines to describe your agent.
+
+```text
+Build me an AI agent with AgentBreeder.
+Name: shop
+Job: customer support for an online shop. Friendly, one to three sentences.
+It should know: returns are free within 30 days of delivery; final sale items can't be returned.
+It should be able to: look up the status of the current customer's order. Use made-up orders for now.
+
+Follow the steps in this guide, in order: https://www.agentbreeder.io/docs/your-own-agent
+- The guide builds an example shop. Replace its prompt, documents, tool and tests with mine.
+- Install the exact version the guide gives. Older versions work differently.
+- Work in this folder. Don't make another one.
+- My key is already in gemini.env in this folder. Don't open, print or copy that file. Just pass its path.
+- Write at least five tests, including one question it can't answer and one about another customer's order.
+- If a test fails, fix the agent. Don't weaken the test.
+- Finish by asking the agent one question, then give me its address. Give me the new address after every change.
+```
+
+Your assistant will ask before it runs commands. The first run downloads a few gigabytes, so it can
+take several minutes.
+
+## 4. Try it
+
+Open the `http://127.0.0.1:PORT` address it gives you and ask a question.
+
+![The chat page with a question and the agent's answer](/docs-images/chat.png)
+
+## 5. Ask for changes
+
+Say what you want in plain words:
+
+```text
+Add our shipping policy: standard delivery takes 3 to 6 days. Add a test for it and release.
+```
+
+```text
+It gave a wrong answer to "Can I return a gift?". Add a test for that question, fix it and release.
+```
+
+```text
+Read orders from my Postgres database instead of made-up ones. Only ever show the current customer's orders.
+```
+
+```text
+Stop the agent and remove everything it started.
+```

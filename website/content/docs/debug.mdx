@@ -1,0 +1,97 @@
+---
+title: Debug and fix
+description: "Find out why an AgentBreeder agent failed or gave a wrong answer, and fix it."
+---
+
+## Start here
+
+In your project folder, ask what to do next:
+
+```sh
+agentbreeder next .
+```
+
+Then check that everything is running:
+
+```sh
+agentbreeder services status .
+agentbreeder list --stack . --environment dev
+```
+
+## The release failed
+
+`release` names each failed test and says why. Your live agent isn't touched. To see every test with its
+reason:
+
+```sh
+agentbreeder evals show
+```
+
+Or open **Audit** in the [dashboard](/docs/dashboard) and click the run:
+
+![A report with one failed test and the reason](/docs-images/failed.png)
+
+If the new version crashed before the tests ran, read its log:
+
+```sh
+agentbreeder logs --failed shop --stack . --environment dev
+```
+
+## The answer is wrong
+
+| What you see | Likely cause | Fix |
+|---|---|---|
+| It says it doesn't know, but your documents cover it | The passage wasn't found | Use the customer's words in the document, one topic per file |
+| It makes things up | The prompt allows it | Add "Answer only from the knowledge base. If it isn't there, say so." |
+| It doesn't call your tool | The description is unclear | Say in `tool.yaml` when to use the tool |
+| The tool finds nothing in the chat page | Wrong customer | Set **Customer ID**. The example order belongs to `cust-001` |
+| It stops before it finishes | Too few model calls | Raise `max_model_calls` in `agent.yaml` |
+| It forgets a customer's details | Notes are off | [Turn on long-term memory](/docs/add-features#long-term-memory) |
+
+To see the steps behind an answer, turn on [tracing](/docs/dashboard#tracing). Then you can also list each
+call to a tool:
+
+```sh
+agentbreeder traces --stack . --environment dev
+agentbreeder tool log tool/orders
+```
+
+## Turn a bad answer into a test
+
+Add the question and the right answer to `src/evals/golden.jsonl`. Fix the agent, then
+[release the change](/docs/change). The same mistake can't go live again unnoticed.
+
+## Error messages
+
+| You see | Do this |
+|---|---|
+| `Docker` fails in `doctor` | Start Docker Desktop and wait until it's running |
+| `LOCK_STALE` | Run `agentbreeder build agent.yaml --stack . --environment dev`, then try again |
+| `VERSION_EXISTS` | Raise `version:` in that part's `manifest.yaml`, then publish again |
+| `HASH_MISMATCH` | A published version was changed. Put it back, and publish your change as a new version |
+| `REVIEW_EXPIRED` | Check that the agent is still needed, then set a later `review_by` date in `stack.yaml` and run `services up` again with `--update` |
+| `GRANT_NOT_CONFIRMED` | Read what it will start, then add `--yes` to the command |
+| `PORT_BUSY` | Another program uses that port. Close it and try again |
+| `MODEL_RATE_LIMITED` | Wait a minute and try again |
+| `NOT_DEPLOYED` | Run `release` first |
+
+## Read the logs
+
+```sh
+agentbreeder services logs . litellm --tail 50
+agentbreeder logs ID --stack . --environment dev
+```
+
+`litellm` is the model gateway, so look there for API key and model errors. `list` shows the `ID`.
+
+## Start again
+
+This stops everything and deletes the data. Your project files stay.
+
+```sh
+agentbreeder remove ID --local --stack .
+agentbreeder services down --purge --yes
+```
+
+Still stuck? [Open an issue](https://github.com/agentbreeder/agentbreeder/issues) with the command and the
+error. Leave out your API key.

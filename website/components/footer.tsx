@@ -5,9 +5,9 @@ const LINKS = {
   Docs: [
     { label: 'Overview', href: '/docs' },
     { label: 'Install', href: '/docs/install' },
-    { label: 'Local deployment', href: '/docs/local-deployment' },
-    { label: 'Manifest', href: '/docs/manifest' },
-    { label: 'Identity gate', href: '/docs/identity-gate' },
+    { label: 'Create an agent', href: '/docs/your-own-agent' },
+    { label: 'Dashboard', href: '/docs/dashboard' },
+    { label: 'Debug and fix', href: '/docs/debug' },
     { label: 'Legacy 2.x', href: '/docs/legacy-2x' },
   ],
   'Open Source': [

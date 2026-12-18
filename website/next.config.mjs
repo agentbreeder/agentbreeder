@@ -16,9 +16,27 @@ const config = {
   // redirects, so the 2.x URLs stay free for future pages.
   async redirects() {
     return [
+      // 2026-12-18: the docs were cut to a short beginner guide; reference pages live in the repo's docs/.
+      { source: '/docs/command-center', destination: '/docs/dashboard', permanent: false },
+      { source: '/docs/cost', destination: 'https://github.com/agentbreeder/agentbreeder/blob/main/docs/cost.md', permanent: false },
+      { source: '/docs/evals', destination: 'https://github.com/agentbreeder/agentbreeder/blob/main/docs/evals.md', permanent: false },
+      { source: '/docs/guardrails', destination: 'https://github.com/agentbreeder/agentbreeder/blob/main/docs/guardrails.md', permanent: false },
+      { source: '/docs/identity-gate', destination: 'https://github.com/agentbreeder/agentbreeder/blob/main/docs/identity-gate.md', permanent: false },
+      { source: '/docs/kubernetes', destination: 'https://github.com/agentbreeder/agentbreeder/blob/main/docs/kubernetes.md', permanent: false },
+      { source: '/docs/local-deployment', destination: 'https://github.com/agentbreeder/agentbreeder/blob/main/docs/local-deployment.md', permanent: false },
+      { source: '/docs/manifest', destination: 'https://github.com/agentbreeder/agentbreeder/blob/main/docs/manifest.md', permanent: false },
+      { source: '/docs/mcp', destination: 'https://github.com/agentbreeder/agentbreeder/blob/main/docs/mcp.md', permanent: false },
+      { source: '/docs/models', destination: 'https://github.com/agentbreeder/agentbreeder/blob/main/docs/models.md', permanent: false },
+      { source: '/docs/registry', destination: 'https://github.com/agentbreeder/agentbreeder/blob/main/docs/registry.md', permanent: false },
+      { source: '/docs/runtimes', destination: 'https://github.com/agentbreeder/agentbreeder/blob/main/docs/runtimes.md', permanent: false },
+      { source: '/docs/services', destination: 'https://github.com/agentbreeder/agentbreeder/blob/main/docs/services.md', permanent: false },
+      { source: '/docs/subagents-skills', destination: 'https://github.com/agentbreeder/agentbreeder/blob/main/docs/subagents-skills.md', permanent: false },
+      { source: '/docs/traces', destination: 'https://github.com/agentbreeder/agentbreeder/blob/main/docs/traces.md', permanent: false },
       // Unpublished 2026-11-07: competitor comparisons that made unverified product claims.
       { source: '/blog/agentbreeder-vs-competitors', destination: '/blog', permanent: false },
       { source: '/blog/the-big-four-agent-platforms-2026', destination: '/blog', permanent: false },
+      // Removed 2026-12-18: announced 2.x, which is unmaintained.
+      { source: '/blog/v2-platform-substrate', destination: '/blog', permanent: false },
       { source: '/docs/preview', destination: '/docs', permanent: true },
       { source: '/docs/preview/:slug', destination: '/docs/:slug', permanent: true },
       { source: '/docs/migrations', destination: '/docs/legacy-2x', permanent: false },
@@ -30,7 +48,6 @@ const config = {
       { source: '/docs/connectors', destination: '/docs/legacy-2x', permanent: false },
       { source: '/docs/deployment', destination: '/docs/legacy-2x', permanent: false },
       { source: '/docs/evaluations', destination: '/docs/legacy-2x', permanent: false },
-      { source: '/docs/examples', destination: '/docs/legacy-2x', permanent: false },
       { source: '/docs/faq', destination: '/docs/legacy-2x', permanent: false },
       { source: '/docs/full-code', destination: '/docs/legacy-2x', permanent: false },
       { source: '/docs/gateways', destination: '/docs/legacy-2x', permanent: false },

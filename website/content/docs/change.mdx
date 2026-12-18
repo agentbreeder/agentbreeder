@@ -1,0 +1,100 @@
+---
+title: Change your agent
+description: "Change a prompt, document, tool or test, release it safely, and undo it if something goes wrong."
+---
+
+Every change follows the same five steps: **edit → raise the version → publish → point the agent at it →
+release.** Published versions never change, so you can always go back.
+
+This example adds a shipping policy to the `shop` agent.
+
+## 1. Edit
+
+Add a document:
+
+```md title="src/knowledge/docs/shipping.md"
+# Shipping
+
+Standard delivery takes 3 to 6 days.
+```
+
+Add a test at the end of `golden.jsonl`:
+
+```json title="src/evals/golden.jsonl (add at the end)"
+{"id": "shipping", "turns": ["How long does delivery take?"], "expect": {"sources_any": ["Shipping"], "must_match": ["6"]}, "reference": "Standard delivery takes 3 to 6 days."}
+```
+
+## 2. Raise the version
+
+Change the version in the `manifest.yaml` of each part you edited:
+
+```yaml title="src/knowledge/manifest.yaml (change)"
+version: 0.1.1
+```
+
+```yaml title="src/evals/manifest.yaml (change)"
+version: 0.1.2
+```
+
+## 3. Publish
+
+```sh
+agentbreeder registry publish src/knowledge
+agentbreeder registry publish src/evals
+```
+
+## 4. Point the agent at the new versions
+
+```sh
+agentbreeder agent set-ref knowledge/shop-help@0.1.0 knowledge/shop-help@0.1.1
+agentbreeder agent set-ref eval/shop-evals@0.1.1 eval/shop-evals@0.1.2
+```
+
+## 5. Release
+
+```sh
+agentbreeder build agent.yaml --stack . --environment dev
+agentbreeder release agent.yaml --stack . --environment dev
+```
+
+The new version goes live only if every test passes. It gets a new address, so open the new `Production:`
+one.
+
+If you changed `stack.yaml` or anything in `stack/`, run this before `build`:
+
+```sh
+agentbreeder services up . --environment dev --env-file ../gemini.env --update --yes
+```
+
+## Undo a release
+
+```sh
+agentbreeder release agent.yaml --rollback --stack . --environment dev
+```
+
+This puts the previous version back. It doesn't change your files, so fix them before the next release.
+
+## See what changed
+
+```sh
+agentbreeder registry diff knowledge/shop-help@0.1.0 knowledge/shop-help@0.1.1
+agentbreeder evals list
+```
+
+## In the dashboard
+
+**1.** Under **Registry**, open the part, such as **Prompts → shop-prompt**. Edit the text and click **Review
+changes**. Check the diff, then click **Save as**.
+
+![Reviewing a prompt change](/docs-images/edit.png)
+
+**2.** Click **Move agent to** the new version, check the one-line change, and click **Write agent.yaml**.
+
+![Moving the agent to the new version](/docs-images/move.png)
+
+**3.** Go to **Build and release** and click **Run release**.
+
+## Work as a team
+
+Keep the project in Git so others can review changes. Commit everything in the project folder, including
+`registry/`, `agent.lock` and `stack.lock`. Never commit `gemini.env`.
