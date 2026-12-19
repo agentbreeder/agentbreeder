@@ -181,6 +181,8 @@ def test_write_sets_versions_and_window_without_network(npm_copy, monkeypatch, t
     assert release["window_end"] == "2026-12-10T00:00:00Z"
     assert "--exclude-newer" in calls[0] and "2026-11-10T00:00:00Z" in calls[0]
     assert "--universal" in calls[0]
+    # Without it uv keeps the pins already in the -o file, so a rerun stays on old versions.
+    assert "--upgrade" in calls[0]
     assert sync_npm.check() == []
 
 
