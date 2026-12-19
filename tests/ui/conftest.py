@@ -1,6 +1,6 @@
 """Console UI tests (Playwright, #816). Opt-in: AGENTBREEDER_UI_TEST=1 with the `ui` extra
 installed and a browser available (`playwright install chromium`, or `--browser-channel chrome`).
-CI runs them in one job against the built wheel."""
+CI runs them against the built wheel, split across jobs with AGENTBREEDER_UI_SHARD=K/N."""
 
 from __future__ import annotations
 
@@ -14,6 +14,8 @@ from pathlib import Path
 
 import pytest
 
+from .shard import select_shard
+
 if os.environ.get("AGENTBREEDER_UI_TEST") != "1":
     collect_ignore_glob = ["test_*.py"]
 else:
@@ -21,6 +23,14 @@ else:
 
 HERE = Path(__file__).resolve().parent
 FIXTURES = HERE / "fixtures"
+
+
+def pytest_collection_modifyitems(config, items):
+    spec = os.environ.get("AGENTBREEDER_UI_SHARD")
+    if spec:
+        kept = select_shard(items, spec)
+        config.hook.pytest_deselected(items=[item for item in items if item not in kept])
+        items[:] = kept
 
 
 class Console:

@@ -1,9 +1,15 @@
 name: Focused baseline
+# One run per commit: pull requests run here as `pull_request`, and only `main` runs on push.
 on:
   push:
+    branches: [main]
   pull_request:
 permissions:
   contents: read
+# A new commit on a pull request cancels its older run; runs on main always finish.
+concurrency:
+  group: ${{ github.workflow }}-${{ github.event.pull_request.number || github.sha }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 jobs:
   test:
     runs-on: ubuntu-latest
@@ -22,7 +28,7 @@ jobs:
       - run: ruff format --check src tests scripts
       - run: python scripts/content_manifest.py --check
       - run: python scripts/sync_npm.py --check
-      - run: python -m pytest
+      - run: python -m pytest -n 4
       - run: AGENTBREEDER_PACKAGING_TEST=1 python -m pytest tests/test_packaging.py -q
       - run: python -m build
       - run: agentbreeder validate src/agentbreeder/examples/http-agent/agent.yaml
@@ -213,8 +219,13 @@ jobs:
   console-ui:
     # The console in a real browser (#816): Playwright + axe, light and dark, against a server from
     # the built wheel (the launcher runs with -I, so the checkout is not on its path) with a fake
-    # CLI. No Docker, network or model key.
+    # CLI. No Docker, network or model key. Split across jobs, not pytest-xdist workers: under load
+    # in one machine some tests time out (#1047).
     runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        shard: ['1/4', '2/4', '3/4', '4/4']
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -236,6 +247,7 @@ jobs:
       - run: '"$RUNNER_TEMP/ui-venv/bin/python" -m pytest tests/ui -p no:cacheprovider'
         env:
           AGENTBREEDER_UI_TEST: '1'
+          AGENTBREEDER_UI_SHARD: ${{ matrix.shard }}
           AGENTBREEDER_UI_WHEEL: '1'
   upgrade-guard:
     # The same claim against PyPI itself. Before 3.0.0a1 is published it holds trivially; the
