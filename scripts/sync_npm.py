@@ -156,6 +156,7 @@ def write(exclude_newer: str) -> None:
             "--extra",
             "eval",
             "--universal",
+            "--upgrade",  # else uv keeps the pins already in the -o file
             "--only-binary",
             ":all:",
             "--exclude-newer",
