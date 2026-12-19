@@ -106,7 +106,9 @@ def test_constraints_must_be_universal(npm_copy):
 
 def test_constraints_must_match_exact_pins_in_pyproject(npm_copy):
     path = npm_copy / "constraints.txt"
-    path.write_text(path.read_text().replace("psycopg==3.3.6", "psycopg==3.3.5"))
+    text = path.read_text()
+    assert "\npsycopg==" in text
+    path.write_text(text.replace("\npsycopg==", "\npsycopg==0."))
     assert any("psycopg" in error for error in sync_npm.check())
 
 
