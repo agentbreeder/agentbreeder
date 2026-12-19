@@ -8,6 +8,10 @@ updates:
       interval: weekly
     cooldown:
       default-days: 14
+    groups:
+      # npm/constraints.txt pins both, and the versions must match: one PR, never two.
+      psycopg:
+        patterns: ["psycopg", "psycopg-binary"]
   - package-ecosystem: pip
     directory: /scripts
     schedule:
