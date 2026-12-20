@@ -8,7 +8,7 @@ const WORKS: { title: string; detail: string }[] = [
   {
     title: 'Preview: install from PyPI and npm',
     detail:
-      '3.0.0a4 with pip or uvx, pinned to the exact version; npx still runs 3.0.0a3. From PyPI on macOS (Apple silicon) on 2026-12-20: quickstart with pip and uvx, and the website guide (a new agent, documents, a tool, a sub-agent) with pip and Gemini. Northwind last ran from PyPI on 3.0.0a3 (61/61). On Linux, only install and --version.',
+      '3.0.0a4 with pip, uvx or npx, pinned to the exact version. From the public registries on macOS (Apple silicon) on 2026-12-20: quickstart on all three, and the website guide (a new agent, documents, a tool, a sub-agent) with pip and Gemini. Northwind last ran from PyPI on 3.0.0a3 (61/61). On Linux, only install and --version.',
   },
   {
     title: 'Manifest validation and doctor',

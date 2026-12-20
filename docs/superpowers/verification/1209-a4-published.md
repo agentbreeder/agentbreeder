@@ -11,7 +11,7 @@ were not cleared. Model: Gemini, the starter's default.
 | pip, macOS | `--version` 3.0.0a4; `quickstart` 5/5 |
 | uvx, macOS | `--version` 3.0.0a4; `quickstart` 5/5 |
 | pip, Linux aarch64 (`python:3.12-slim`, no Docker inside) | install and `--version`. `doctor` ran and exited 1, because the container has no Docker |
-| npx | not run: npm did not have `3.0.0-alpha.4` yet |
+| npx, macOS (`agentbreeder@3.0.0-alpha.4` from npm) | `--version` 3.0.0a4; `quickstart` 5/5 |
 
 ## The website guide
 

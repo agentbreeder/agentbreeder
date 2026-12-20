@@ -39,8 +39,8 @@ The [`v3.0.0a4` GitHub release](https://github.com/agentbreeder/agentbreeder/rel
 carries a hashed requirements file for `uv pip install --require-hashes -r
 requirements-3.0.0a4.txt` (or `pip install --require-hashes -r …`).
 
-With `3.0.0a4` from PyPI on 2026-12-20, on macOS (Apple silicon) with Docker Desktop: `quickstart` through
-pip and uvx, and the website guide (a new agent, documents, a tool, a sub-agent) through pip with Gemini.
+With `3.0.0a4` from PyPI and npm on 2026-12-20, on macOS (Apple silicon) with Docker Desktop: `quickstart` through
+pip, uvx and npx, and the website guide (a new agent, documents, a tool, a sub-agent) through pip with Gemini.
 Northwind, `agentbreeder up` and `kind` have not been run from the published `3.0.0a4`.
 
 What has been verified, installing `3.0.0a2` from the public registries on 2026-11-11, on macOS
