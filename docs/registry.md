@@ -22,8 +22,8 @@ AgentBreeder looks for a ref in these places, in order:
 
 1. the project's `./registry`;
 2. each directory in `AGENTBREEDER_REGISTRY_PATH`;
-3. each git source `agent.yaml` declares under `registries:` (on `main`, see
-   [Remote registry sources](#remote-registry-sources-git-on-main-not-in-a-published-preview));
+3. each git source `agent.yaml` declares under `registries:` (see
+   [Remote registry sources](#remote-registry-sources-git));
 4. the versions shipped with AgentBreeder.
 
 If a ref exists in two roots with different content, that is an error (`REF_CONFLICT`). One root
@@ -57,7 +57,7 @@ root has the version**: resolution fails closed rather than skipping to the next
 reports each such directory as a problem, and `list` still lists the versions under it with
 `"symlinked": true` (text output: `(symlinked directory: refused)`).
 
-## Browsing versions (on `main`, not in a published preview)
+## Browsing versions
 
 `show`, `diff` and `used-by` only read. They are what the local console's registry pages will
 call, so their `--json` output is the contract described here. Paths in it (`root`, `path`,
@@ -103,8 +103,7 @@ the bytes shown.
 `text` is `null` for binary files and for files past the version's cap (`omitted: true`);
 `truncated: true` means only the first 256 KiB are in `text`.
 
-A `tool/` version also has `functions` and `functions_error` (on `main`, not in a published
-preview):
+A `tool/` version also has `functions` and `functions_error`:
 
 ```json
 "functions": [
@@ -176,7 +175,7 @@ changes between file and directory appears as `removed` then `added`. On an adde
 the missing side's `from_sha256`/`to_sha256` and `executable` value is `null`. `hunks` is empty
 when the change is not shown as text (see the flags; `too_large` means the diff's budget was
 spent). `no_newline` appears only on a line with no newline at the end of the file.
-A `skill/` diff (on `main`, not in a published preview) adds `"skill": {"description_changed",
+A `skill/` diff adds `"skill": {"description_changed",
 "scripts_changed"}`, decided from the two manifests and the changed paths, not from the hunks:
 the description is sent on every model call of every agent that pins the skill, and a scripts
 change is a code change.
@@ -186,7 +185,7 @@ directory once), separately:
 
 - **declared**: each field of `agent.yaml` or `stack.yaml` that `build` or `services up` reads a
   ref from (`runtime`, `prompt.ref`, `knowledge[i].ref`, `tools[i].ref`, `mcp[i].ref`,
-  `evals.ref`, `skills[i].ref`, and on `main` `subagents[i].prompt.ref`,
+  `evals.ref`, `skills[i].ref`, and `subagents[i].prompt.ref`,
   `subagents[i].tools[j].ref`, `subagents[i].mcp[j].ref`; `services.NAME.ref`, `mcp.NAME.ref`)
   whose value is exactly the ref, never free text such as a description;
 - **locked**: the `agent.lock` or `stack.lock` entry for the ref (hash and source root);
@@ -205,8 +204,7 @@ directory once), separately:
 `<agent>-candidate` deployments (release's candidates) count only when they run the record's
 image, so an unrelated agent of that name is never reported. Only agent images are checked: a
 `service` (or other stack) ref is declared and locked, never "deployed". For a `service` ref
-the three deployment lists are empty and no deploy state is read (on `main`, not in a published
-preview).
+the three deployment lists are empty and no deploy state is read.
 
 Deployments are read from `--state-dir` (repeatable; default the local state, as `status`) and,
 for a project with a `stack.yaml`, from every environment `services up` wrote for it (what
@@ -247,7 +245,7 @@ directory are reported in `errors` and the rest is still shown; the exit status 
 otherwise. `recorded_not_running` entries have the same fields as `deployed`;
 `deployed_undetermined` entries have `reason` instead of `build_record`.
 
-## Importing, and writing exactly what was reviewed (on `main`, not in a published preview)
+## Importing, and writing exactly what was reviewed
 
 **`registry import PATH [--as NAME] [--version X.Y.Z] [--project DIR]`** copies a version
 directory from anywhere (another project, a shared folder, a download) into the project's
@@ -301,14 +299,13 @@ an `agent.yaml` references it and `release` passes. Text output is `REF SHA256 P
 `(from SOURCE_REF)` after a rename), as `publish` prints; a dry run prefixes `Would import` and
 prints the `--expect-digest` to pass. Errors are `[CODE] message` on stderr, exit 2.
 
-`root_kind` is as in `show`. For `publish` (which has no `--project`; on `main`, not in a published
-preview, #898) it is `project` when `--to` resolves to `DIR/registry` and DIR holds an `agent.yaml`
+`root_kind` is as in `show`. For `publish` (which has no `--project`, #898) it is `project` when `--to` resolves to `DIR/registry` and DIR holds an `agent.yaml`
 or `stack.yaml` file, as for `import`, `fork` and `edit`; so `publish DIR` run from a project
 directory, with the default `--to registry`, reports `project`. Any other `--to` is `path`, and
 the built-in root is `builtin`. The field only describes the root: the write is the same either
 way.
 
-## Forking a built-in or shared version (on `main`, not in a published preview)
+## Forking a built-in or shared version
 
 Versions are immutable, and the built-in registry and `AGENTBREEDER_REGISTRY_PATH` roots are not
 the project's to change. **`registry fork REF [--as NAME] [--version X.Y.Z] [--project DIR]`**
@@ -332,7 +329,7 @@ object (indented); `source_ref` is `REF` and `source` is the resolved directory.
 declares a ref other than `REF` (the source changed after it was resolved), nothing is written
 (`MANIFEST_INVALID`). A missing `REF` is `REF_NOT_FOUND`.
 
-## Editing a project version (on `main`, not in a published preview)
+## Editing a project version
 
 **`registry edit REF --set PATH FILE ... --remove PATH ... [--bump patch|minor|major | --version
 X.Y.Z] [--project DIR]`** changes a version the project owns and publishes the result as a new
@@ -381,8 +378,7 @@ agentbreeder agent set-ref prompt/hello-prompt@0.1.0 prompt/hello-prompt@0.1.1
   reviewed. `--json` prints `import`'s object (indented) plus `diff`, the `registry diff --json`
   object from `REF` to the new version (`from` and `to` carry `ref` and `sha256` only).
 
-**Tool versions are checked before they are written** (on `main`, not in a published preview;
-#828, M12). `publish`, `import`, `fork` and `edit` refuse a `tool/` version with
+**Tool versions are checked before they are written** (#828, M12). `publish`, `import`, `fork` and `edit` refuse a `tool/` version with
 `TOOL_INVALID`, and nothing is written, unless:
 
 - It holds only `manifest.yaml`, `tool.yaml`, `README*` and `src/**/*.py`, each name under `src/`
@@ -417,7 +413,7 @@ writes a tool that passes them: one function `echo_<name>` in `src/tool_<name>.p
 project's agent to another version. It is an exact-string replacement in `DIR/agent.yaml`, so
 comments and formatting stay. It refuses unless `OLD` is the value of a ref field `build` reads
 (`REF_NOT_DECLARED`) and occurs in the file as a whole ref exactly as often as it is declared (a
-ref the agent shares with its sub-agents moves in every field at once, on `main`; a comment or
+ref the agent shares with its sub-agents moves in every field at once; a comment or
 description naming it too is `REF_AMBIGUOUS`; `…@1.0.10` does not contain `…@1.0.1`), `NEW` is the same kind
 (`REF_INVALID`), resolves in the project's search roots (`REF_NOT_FOUND`), is not another field's
 kind/name (`REF_DUPLICATE`), and the rewritten file still validates with every other ref unchanged.
@@ -435,7 +431,34 @@ sha256, diff, dry_run}`. Then build and release (`agentbreeder next` prints the 
 the new version directory and `agent.yaml`. Neither writes an audit-chain row; the record is the
 files and your git history if you commit them.
 
-## Runtime versions (on `main`, not in a published preview)
+## Writing a tool
+
+`registry new tool NAME` scaffolds one. `tool.yaml` describes each function to the model, and
+`src/<module>.py` holds it: a top-level `def name(rt, **args)` that returns the text the model sees. `args`
+are the `parameters` from `tool.yaml`. To tell the model the call failed, raise an exception such as `ValueError("...")`.
+The model sees the first 300 characters of its message, whatever its type, so keep private details out.
+
+Module and function names are lower-case letters, digits and `_`. A module can't have the name of a standard
+library, runtime or installed module, and two tools can't declare the same function.
+
+The runtime passes `rt`. The model never sees or sets it:
+
+| Field | Use |
+|---|---|
+| `rt.customer`, `rt.session`, `rt.turn` | who is asking, and in which conversation and turn. Filter every lookup by `rt.customer` |
+| `rt.db` | the agent's Postgres connection (psycopg, autocommit) |
+| `rt.services` | two URLs: `gateway_url`, and `tools_proxy_url` from `environment.services` in `stack.yaml` (empty when it isn't set) |
+| `rt.memory` | `add_note`, `open_ticket` and `notes` |
+| `rt.evidence(source, title, text)` | record what the reply may be based on; online evals read it |
+| `rt.record(key, value)` | add to a list returned with the reply, such as links. `tools`, `evidence`, `sources`, `mcp_unavailable` and `unknown_tools` belong to the runtime |
+
+`rt.customer` is whatever the caller sent, and nobody has checked it (#780).
+
+`writes_requests: true` on a function says that it only files a request, such as a refund, that a person
+decides elsewhere. It is a label for the audit events. It doesn't stop the function doing more, so limit the
+agent's database login too.
+
+## Runtime versions
 
 A `runtime/` version is the agent server: a fixed `Dockerfile`, a `runtime/` directory with a
 hash-locked `requirements.lock`, and a `manifest.yaml`. Since #1083 F1 that manifest and one
@@ -536,7 +559,7 @@ so a reader such as the local console needs no knowledge of profiles:
 - `kit`, `notes` and `docs` appear only when the manifest has them.
 - `verified` is true for a runtime version that has been run end to end. Today that is
   `runtime/adk@1.3.0` (Northwind 61/61, #1095), `runtime/adk@1.4.0` (the starter and the
-  3.0.0a3 public-registry runs), and, on `main`, `runtime/adk@1.5.0` (Northwind 61/61, the
+  3.0.0a3 public-registry runs), `runtime/adk@1.5.0` (Northwind 61/61, the
   sub-agents and skills acceptance runs, #1058 and #1059, and a fresh run from a wheel through
   the CLI and the console) and `runtime/langgraph@1.0.0` (Northwind 61/61 locally and on `kind`,
   and the starter and one tool from a wheel through the CLI and the console, macOS x86_64 only;
@@ -560,7 +583,7 @@ so a reader such as the local console needs no knowledge of profiles:
 - A version with a conformance report also has `conformance: {passed, result, digest, date}`
   (#1083 F2a); see [`conformance`](commands/conformance.md) and [runtimes.md](runtimes.md).
 
-## Skills (on `main`, not in a published preview)
+## Skills
 
 A `skill` version is an [Agent Skills](https://agentskills.io)-style folder: instructions the
 model loads when it needs them (#1059). You can author, publish, verify, show, diff, lock and
@@ -646,7 +669,7 @@ lock file:
 A changed byte in a locked version fails with `HASH_MISMATCH`. Hashes detect tampering after a
 version is first locked; they don't vouch for that first lock.
 
-Changes on `main`, not in a published preview (#829 slice 1a, the groundwork for remote
+Changes for remote sources (#829 slice 1a, the groundwork for remote
 registry sources):
 
 - **`--locked` reads only the locked root.** `build --locked`, `services up --locked` and
@@ -662,7 +685,7 @@ registry sources):
   newer `lock_version` says to upgrade AgentBreeder. A local registry root whose label would
   start with `remote:` is `REGISTRY_ROOT_INVALID`.
 - **Lock format version 2.** Written when `agent.yaml` declares `registries:` (see
-  [Remote registry sources](#remote-registry-sources-git-on-main-not-in-a-published-preview)):
+  [Remote registry sources](#remote-registry-sources-git)):
   version 2 adds a `sources` table (name → `type`, canonical `url`, `pin`, and a git `path`),
   `remote:<name>` entry sources and an optional per-entry `pin`. Without `registries:` the lock
   is version 1, byte for byte as before, and removing `registries:` writes version 1 again.
@@ -673,7 +696,7 @@ registry sources):
   .keep file"): git cannot store an empty directory, so the same version would hash differently
   from a directory and from a remote copy. No shipped version has one.
 
-## Remote registry sources (git, on `main`, not in a published preview)
+## Remote registry sources (git)
 
 #829 slice 1b. An `agent.yaml` can name **git repositories** that hold registry versions, each
 pinned to a full commit SHA. `build` fetches only the refs it needs, hashes the copy exactly as
@@ -806,7 +829,7 @@ gains the `sources` table. Not in this version: `registry fetch`, `registry pin`
 `registry cache list|prune`, `--offline` on `release` and `eval`, remote `mcp` versions,
 `registries:` in `stack.yaml`, OCI and HTTP index sources, and the console's source states.
 
-## Agent packages (in progress, on `main`, not in a published preview)
+## Agent packages (in progress)
 
 M13 (#763) adds an `agent` registry kind: a released agent kept as an immutable version at
 `./registry/agent/<name>/<X.Y.Z>/`. So far there are the package format, a deterministic packer,

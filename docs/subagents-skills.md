@@ -1,8 +1,8 @@
 # Sub-agents and skills
 
-> **On main, coming in 3.0.0a4**
+> **New in 3.0.0a4**
 >
-> Not in a published package yet. `runtime/adk@1.5.0` runs sub-agents and loads instruction-pack
+> `runtime/adk@1.5.0` runs sub-agents and loads instruction-pack
 > skills. Run end to end on macOS with Docker Desktop and Gemini on 2026-11-19: one agent with two
 > sub-agents (one with a tool), and one with two skills, each released through the eval gate, plus
 > Northwind 61/61 on the same runtime. Script skills are not built, and no other runtime, provider
@@ -74,5 +74,5 @@ exactly. In the [console](command-center.md), Try it shows which sub-agents and 
 reply used.
 
 Canonical reference:
-[agent-yaml.md](agent-yaml.md#sub-agents-on-main-not-in-a-published-preview)
-and [registry.md](registry.md#skills-on-main-not-in-a-published-preview).
+[agent-yaml.md](agent-yaml.md#sub-agents)
+and [registry.md](registry.md#skills).

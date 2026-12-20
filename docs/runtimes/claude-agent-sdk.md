@@ -1,6 +1,7 @@
 # `runtime/claude-agent-sdk@1.0.0`
 
-**Status:** on `main`, not in a published preview. **Run end to end on macOS 13 x86_64
+**Status:** not a built-in runtime: it lives in the registry of the example
+`northwind-claude-agent-sdk`. **Run end to end on macOS 13 x86_64
 (2026-11-20), not supported.** Northwind released 61/61 through `/v1/messages` on a copy of its
 stack pinned to `service/litellm@1.4.0`, locally and on `kind`, with the two-uid topology checked
 on both. `agentbreeder conformance` cannot run this runtime yet (it starts no CLI container,

@@ -10,9 +10,9 @@ export default function Layout({ children }: { children: ReactNode }) {
   return (
     <>
       <aside aria-label="Preview notice">
-        <Banner id="preview-3-0-0a3">
+        <Banner id="preview-3-0-0a4">
           <span>
-            Alpha preview: pin <code>3.0.0a3</code> when you{' '}
+            Alpha preview: pin <code>3.0.0a4</code> when you{' '}
             <Link href="/docs/install" className="underline underline-offset-4">
               install
             </Link>

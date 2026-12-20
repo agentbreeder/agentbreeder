@@ -4,7 +4,7 @@ The HTTP contract an agent image built by `agentbreeder build` serves, written d
 `deploy`, `invoke`, `release`, the console and a second framework's runtime can rely on one
 definition (#758, multi-framework spec §10).
 
-**Status:** on `main`, not in a published preview. Protocol v1 is what the built-in
+**Status:** in `3.0.0a4`. Protocol v1 is what the built-in
 `runtime/adk@1.3.0` serves: this page describes that runtime's behaviour from its source
 (`src/agentbreeder/builtin_registry/runtime/adk/1.3.0/runtime/server.py` and `agent.py`). No
 other runtime serves it yet. The conformance checks for it
@@ -12,7 +12,7 @@ other runtime serves it yet. The conformance checks for it
 container; see the [ADK baseline record](superpowers/verification/F2a-adk-baseline.md).
 
 A runtime version says which protocol it serves in its `manifest.yaml` (`protocol: 1` and a
-`profile`, see [Runtime versions](registry.md#runtime-versions-on-main-not-in-a-published-preview)).
+`profile`, see [Runtime versions](registry.md#runtime-versions)).
 A `runtime/adk` version published before those keys existed is read as protocol 1, profile `v1`.
 
 ## What v1 does not have

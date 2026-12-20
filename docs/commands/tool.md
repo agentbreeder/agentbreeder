@@ -2,8 +2,6 @@
 
 List a registry tool's recorded calls from the stack's database (read-only).
 
-On `main`, not in a published preview.
-
 ```
 agentbreeder tool log REF [--project DIR] [--environment ENV] [--since D] [--agent NAME]
                           [--limit N] [--content] [--json]

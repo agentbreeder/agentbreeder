@@ -45,9 +45,10 @@ object and revoked the gateway key, and the kill switch stopped both targets.
 - `kubectl port-forward` is the only way in. There is no public endpoint.
 - One `kind` cluster per machine.
 
-## On main, coming in 3.0.0a4
+## New in 3.0.0a4
 
-Not in a published package, and **none of it has run on a production or managed cluster**.
+**None of it has run on a production or managed cluster**, and none of it was run from the published
+package.
 
 - **Kit runtimes on `kind`.** The LangGraph, OpenAI Agents SDK, Deep Agents and CrewAI runtimes
   get a default-deny NetworkPolicy (cluster DNS and the stack's agents network only). Northwind on

@@ -119,8 +119,8 @@ export default function AboutPage() {
           </h2>
           <ul className="space-y-3 text-[15px] leading-[1.7] text-muted-foreground">
             <li>
-              <strong className="text-foreground">Open-source preview</strong> — Apache 2.0, 3.0.0a3 on
-              PyPI and npm. Local Docker deploys behind an identity gate; see{' '}
+              <strong className="text-foreground">Open-source preview</strong> — Apache 2.0, 3.0.0a4 on
+              PyPI and 3.0.0-alpha.3 on npm. Local Docker deploys behind an identity gate; see{' '}
               <Link href="/docs" className="ab-link">what works today</Link>.
               The older 2.x on PyPI is unmaintained.
             </li>

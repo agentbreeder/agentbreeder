@@ -155,7 +155,7 @@ The Cedar `Agent` entity has a `guardrails` attribute (a set of strings such as
 AuthZEN receive it as `resource.properties.guardrails`. Nothing verifies a running gateway yet, so
 it is always empty, and a bundle can't rely on it until a later slice fills it. Adding it changed
 the schema version, so every revision digest changed once and approvals held from before have to be
-requested again. On `main`, not in a published preview.
+requested again.
 
 ## Guardrails floor
 
@@ -204,7 +204,7 @@ tamper-evidence. The Cedar
 - These denies come before identity resolution and policy, so the attempt's audit row names the
   floor, not a later identity or policy code.
 
-On `main`, not in a published preview. The runtime's handling of a blocked turn is a later slice,
+The runtime's handling of a blocked turn is a later slice,
 so no guardrail claim is made yet.
 
 ## Maker-checker approvals

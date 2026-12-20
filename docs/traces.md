@@ -2,7 +2,11 @@
 
 `agentbreeder traces` lists recent agent traces per deployment: the span tree, models, token
 counts, tool calls and latency. It reads them from the stack's Phoenix (`service/phoenix`,
-see [services.md](services.md)) (#907). It is on `main`, not in a published preview.
+see [services.md](services.md)) (#907).
+
+A new project has tracing off. An agent can't reach Phoenix by itself, so `traces: otlp` also needs
+`environment.services.traces_url` and a small project service that adds Phoenix's ingest key (#1021 will
+remove this step). Copy both from [Tracing](https://www.agentbreeder.io/docs/dashboard#tracing).
 
 ```bash
 agentbreeder traces --stack DIR                       # every deployment whose container ran
@@ -108,7 +112,7 @@ as `logs`. If one of them can't be read, nothing is printed (`REDACTION_INCOMPLE
 string is then flattened to one line without control characters and cut (200 characters, 300
 for errors).
 
-`runtime/adk@1.5.0` (on `main`, not in a published preview) writes two more groups of span
+`runtime/adk@1.5.0` writes two more groups of span
 attributes, which `traces` does not read out yet: `agentbreeder.subagent` (the sub-agent's name)
 on a sub-agent's agent, model and tool spans and on the `ask_<name>` tool span that started it,
 and `agentbreeder.skill.name`, `.version`, `.sha256` and `.resource` on a `load_skill` or
@@ -174,13 +178,12 @@ The console's Try it and eval report viewer use `traces --trace TRACE_ID --stack
   has no counts.
 - `incomplete` is `true` when the trace has no root span yet (see *A trace still arriving*).
 - `fallbacks` and `served_by` come from the root span's `agentbreeder.fallbacks` and
-  `agentbreeder.served_by`, which `runtime/adk@1.3.0` sets (#1039, on `main`, not in a published
-  preview): how many gateway fallbacks the turn's model calls took, and the aliases that answered.
+  `agentbreeder.served_by`, which `runtime/adk@1.3.0` sets (#1039): how many gateway fallbacks the turn's model calls took, and the aliases that answered.
   `fallbacks` is null and `served_by` is `[]` for older runtimes, a turn with no gateway call, or
   a root span that hasn't arrived yet. Only gateway aliases are kept (at most 10). The text output
   adds `fallback: ALIAS` to a turn a fallback served.
 - `cached_prompt_tokens`, `unknown_tools` and `guardrail` come from the root span of
-  `runtime/adk@1.4.0` (#1056, #1074, #1024 G2; on `main`, not in a published preview):
+  `runtime/adk@1.4.0` (#1056, #1074, #1024 G2):
   - `cached_prompt_tokens`: the prompt tokens the provider reported reading from its cache, a part
     of `tokens.prompt`; null for older runtimes. The text line adds `cached N` when it is above 0.
   - `unknown_tools`: tool names the model asked for that the agent does not have (at most 10).

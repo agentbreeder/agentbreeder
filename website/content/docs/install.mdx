@@ -3,13 +3,13 @@ title: Install
 description: "Install AgentBreeder in one step and check that your computer is ready."
 ---
 
-You need Docker running and Python 3.11 or newer, on macOS or Linux. Windows isn't supported. Linux
-has only been checked as far as `doctor`.
+You need Docker running and Python 3.11 or newer, on macOS or Linux. Windows isn't supported. On
+Linux, only the install has been checked.
 
 ```sh
 python3 -m venv .venv
 source .venv/bin/activate
-pip install "agentbreeder[eval]==3.0.0a3"
+pip install "agentbreeder[eval]==3.0.0a4"
 agentbreeder doctor
 ```
 
@@ -19,13 +19,13 @@ Type the version exactly as shown. A plain `pip install agentbreeder` gives you 
 Run `source .venv/bin/activate` again in each new terminal.
 
 **Without installing** (needs [uv](https://docs.astral.sh/uv/)): put
-`uvx --from "agentbreeder[eval]==3.0.0a3"` in front of any `agentbreeder` command.
+`uvx --from "agentbreeder[eval]==3.0.0a4"` in front of any `agentbreeder` command.
 
 **Next:** [create an agent](/docs/your-own-agent)
 
 ## An older agentbreeder on your PATH
 
-If `agentbreeder --version` doesn't print `3.0.0a3`, an older copy comes first. List every copy:
+If `agentbreeder --version` doesn't print `3.0.0a4`, an older copy comes first. List every copy:
 
 ```sh
 which -a agentbreeder

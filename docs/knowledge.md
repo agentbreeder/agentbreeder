@@ -1,4 +1,4 @@
-# Knowledge (RAG) (on `main`, not in a published preview)
+# Knowledge (RAG)
 
 An agent's `knowledge:` entry (`agent.yaml`, at most one in `runtime/adk` 1.x) names a
 `knowledge/NAME@X.Y.Z` registry version: a `manifest.yaml` (`embedding: {alias, dimensions}`)
@@ -29,7 +29,7 @@ in it: two agents using the same knowledge version share its table.
 ## Adding or changing documents
 
 Documents are files in a registry version, so they change through `registry edit` (see
-[registry.md](registry.md#editing-a-project-version-on-main-not-in-a-published-preview)), which
+[registry.md](registry.md#editing-a-project-version)), which
 publishes a new version, then move the agent to it and release:
 
 ```

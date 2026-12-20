@@ -2,8 +2,8 @@
 
 > **Preview**
 >
-> Run on macOS with Docker Desktop from `main` (a wheel, or for Ollama an editable install), not
-> yet from the published package. Linux has not been run.
+> Run on macOS with Docker Desktop from `main` (a wheel, or for Ollama an editable install). Gemini has
+> also run from the published `3.0.0a4`. Linux has not been run.
 
 Every model call goes through the stack's LiteLLM gateway on a per-deployment key with a budget, a rate limit and granted fallbacks.
 
@@ -32,9 +32,9 @@ path, but only the default has been run. Bedrock and Azure OpenAI have config re
 no gateway version serves them yet: `services up` refuses them
 (`GATEWAY_PROVIDER_UNSUPPORTED`).
 
-## On main, coming in 3.0.0a4
+## Newer gateway versions
 
-Not in a published package yet. Run on macOS with Docker Desktop against stub providers only;
+In `3.0.0a4`. Run on macOS with Docker Desktop against stub providers only;
 no real provider was called in these runs.
 
 | Gateway version | Adds | What ran |
@@ -100,9 +100,9 @@ turn (never on Northwind's own prompt), and OpenRouter never.
 ## Limits
 
 - Calls that don't go through the gateway are not limited or counted.
-- On `service/litellm@1.0.0` to `1.2.0` (every published preview), a request can name LiteLLM's
+- On `service/litellm@1.0.0` to `1.2.0` (the gateways of the plain and Ollama starters), a request can name LiteLLM's
   `custom_llm_provider` and reach another provider with the key the gateway holds for it. The
-  request filter in `1.3.0` and later refuses it; that version is on `main`, coming in 3.0.0a4
+  request filter in `1.3.0` and later refuses it
   ([#1105](https://github.com/agentbreeder/agentbreeder/issues/1105)).
 - Amounts are LiteLLM's estimates from its price list, not a bill.
 

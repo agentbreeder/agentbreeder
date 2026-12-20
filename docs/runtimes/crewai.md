@@ -1,6 +1,6 @@
 # `runtime/crewai@1.0.0`
 
-**Status:** not in a published preview (#1090). Run end to end on macOS x86_64 (2026-11-20):
+**Status:** in `3.0.0a4` (#1090). Run end to end on macOS x86_64 (2026-11-20):
 Northwind passed its 61-case eval gate on local Docker and on `kind`, and
 `agentbreeder conformance` gave 26 pass, 0 fail and 13 not run of 39. arm64 has not been run, the
 kit-profile conformance checks are not built, and CrewAI is not a supported framework. What has

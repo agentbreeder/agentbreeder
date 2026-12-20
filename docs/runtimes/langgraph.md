@@ -1,6 +1,6 @@
 # `runtime/langgraph@1.0.0`
 
-**Status:** on `main`, not in a published preview. Run end to end on macOS x86_64 (2026-11-19):
+**Status:** in the published preview. Run end to end on macOS x86_64 (2026-11-19):
 Northwind passed its 61-case eval gate on local Docker and on `kind`, and
 `agentbreeder conformance` gave 26 pass, 0 fail and 13 not run of 39
 ([the F3 record](../superpowers/verification/F3-langgraph.md)). Then, from a wheel in a clean

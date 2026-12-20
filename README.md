@@ -39,6 +39,10 @@ The [`v3.0.0a4` GitHub release](https://github.com/agentbreeder/agentbreeder/rel
 carries a hashed requirements file for `uv pip install --require-hashes -r
 requirements-3.0.0a4.txt` (or `pip install --require-hashes -r …`).
 
+With `3.0.0a4` from PyPI on 2026-12-20, on macOS (Apple silicon) with Docker Desktop: `quickstart` through
+pip and uvx, and the website guide (a new agent, documents, a tool, a sub-agent) through pip with Gemini.
+Northwind, `agentbreeder up` and `kind` have not been run from the published `3.0.0a4`.
+
 What has been verified, installing `3.0.0a2` from the public registries on 2026-11-11, on macOS
 with Docker Desktop, in a clean sandbox (fresh `HOME` with `~/.docker` linked in for the Docker context, empty package caches, no checkout; Docker images on the host were not cleared):
 
@@ -134,7 +138,7 @@ Local-only preview: see [src/agentbreeder/examples/northwind](https://github.com
 
 ## Local command center (preview)
 
-`agentbreeder up` starts a web UI on `127.0.0.1` for one person. It onboards a project, starts its services after a grant review, runs the eval-gated release, and deploys that same image by digest to a local `kind` cluster. Every action runs the CLI, so the identity gate, policy, audit and eval gate still apply. Run `npx agentbreeder@3.0.0-alpha.2 up` or `uvx --from "agentbreeder[eval]==3.0.0a2" agentbreeder up`. From the published `3.0.0a2` on macOS on 2026-11-11, Northwind passed 61/61 on local Docker and 61/61 on `kind`, driven by a script through the command center's API, with no browser. It has not run on Linux, and no production cluster has been tested. See [docs/command-center.md](https://github.com/agentbreeder/agentbreeder/blob/main/docs/command-center.md).
+`agentbreeder up` starts a web UI on `127.0.0.1` for one person. It onboards a project, starts its services after a grant review, runs the eval-gated release, and deploys that same image by digest to a local `kind` cluster. Every action runs the CLI, so the identity gate, policy, audit and eval gate still apply. Run `uvx --from "agentbreeder[eval]==3.0.0a4" agentbreeder up`. From the published `3.0.0a2` on macOS on 2026-11-11, Northwind passed 61/61 on local Docker and 61/61 on `kind`, driven by a script through the command center's API, with no browser. It has not run on Linux, and no production cluster has been tested. See [docs/command-center.md](https://github.com/agentbreeder/agentbreeder/blob/main/docs/command-center.md).
 
 ## New in `3.0.0a4`
 

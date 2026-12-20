@@ -3,13 +3,13 @@
 AgentBreeder spans this repo (OSS, including `website/`) and `agentbreeder-cloud`. The rules in
 `CLAUDE.md` apply. This page records the current state of each dependency after the focused rebuild.
 
-## Current state (2026-11-11)
+## Current state (2026-12-20)
 
 | Surface | State |
 |---|---|
-| PyPI `agentbreeder` | `3.0.0a2`, the focused rebuild as a pre-release (released 2026-11-11; `3.0.0a1` on 2026-11-10). A bare install still gets 2.7.3, the legacy 2.x release, because installers skip pre-releases unless pinned |
-| npm `agentbreeder` | `3.0.0-alpha.2` (tags `latest`, `next`), a launcher that runs the same PyPI release through `uvx` |
-| Website version badge | `3.0.0a2` (`website/components/footer.tsx`) |
+| PyPI `agentbreeder` | `3.0.0a4`, the focused rebuild as a pre-release (released 2026-12-20). A bare install still gets 2.7.3, the legacy 2.x release, because installers skip pre-releases unless pinned |
+| npm `agentbreeder` | `3.0.0-alpha.3` (tags `latest`, `next`), a launcher that runs the matching PyPI release through `uvx`. `3.0.0-alpha.4` is not published yet |
+| Website version badge | `3.0.0a4` (`website/components/footer.tsx`) |
 | `website/content/docs/` | Documents the focused rebuild (since 2026-11-07). 2.x is unmaintained and summarised in `legacy-2x.mdx`; its docs live at the `v2.7.3` tag. Old `/docs/preview/*` and 2.x URLs redirect (`website/next.config.mjs`) |
 | `agentbreeder-cloud` code | Imports no OSS module and doesn't read the manifest or call the CLI. A rebuild manifest change needs no Cloud code change today |
 | Design system | `website/brand.css` (moved from `dashboard/src/styles/brand.css` when the dashboard was removed). Tokens v2 (#1113), step T (#1119): merges together with the website switch (#1115), not before, because the console's palette changes with it; Cloud re-vendors at C (#1117), which blocks the switch |
@@ -63,9 +63,9 @@ Edit `brand.css` here first, then re-vendor in Cloud and let the drift check con
 | `brand.css` tokens | Edit `website/brand.css`; re-copy the `:root` and `.dark` blocks to `center/static/brand.css` | Re-vendor `tokens.css` (header names the OSS commit); run `tokens:check`; move the CI pin in a paired PR | Check home and docs look unchanged (forced dark until #1115) |
 | `brand.css` theme or utilities (`@theme`, `@layer utilities`, keyframes) | Edit `website/brand.css`; re-copy the `.glass` rules to `center/static/style.css` if they change | Re-vendor `tokens.css`; `tokens:check` compares `@theme` per token and the utilities and keyframes verbatim; move the CI pin in a paired PR. Keep `ab-pulse`/`ab-glow-breathe` unless the same Cloud PR changes `BRAND_RULES` | A new `@theme` entry in a Tailwind namespace (`--shadow-*`, `--text-*`, `--font-*`) changes utilities the site or fumadocs already use: pin the old value in `globals.css` or check the rendered pages |
 
-The release rows may claim only what has been run from the published packages. As of `3.0.0a2`
-that is macOS end to end, including `agentbreeder up` with Northwind on local Docker and `kind`
-(#783), and, on Linux, install, `--version` and `doctor` only, on `3.0.0a1` (#754).
+The release rows may claim only what has been run from the published packages. For
+`3.0.0a4` that is listed in `CLAUDE.md` under "What ships today"; `agentbreeder up` with Northwind and
+`kind` last ran from the published `3.0.0a2` (#783).
 
 The legacy website and Cloud interfaces are not compatible with the focused development baseline.
 Before a rebuild release, inspect `agentbreeder-cloud` consumers and provide explicit

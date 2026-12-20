@@ -68,7 +68,7 @@ export function Footer() {
           <p className="text-xs text-muted-foreground">
             © 2026 Rajit Saha. AgentBreeder™ is a trademark pending registration. Apache License 2.0
           </p>
-          <span className="ab-badge self-start sm:self-auto">preview · 3.0.0a3</span>
+          <span className="ab-badge self-start sm:self-auto">preview · 3.0.0a4</span>
         </div>
       </div>
     </footer>

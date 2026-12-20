@@ -1,6 +1,6 @@
 # Events and conditions
 
-On `main`, not in a published preview (#827, M11).
+In the published preview (#827, M11).
 
 AgentBreeder reports two kinds of things that need attention:
 
@@ -108,14 +108,14 @@ stopping), in the console directory's store: the job kind, the exit code, and th
 the job's last output line when that line is the CLI's own `[CODE] message` (nothing else of
 the output). While Home is open and one of a project's services is up, the console runs
 `watch --record` for that project, so container events are stored then too; with no services up
-or Home closed, nothing is watched. Both are on `main`, not in a published preview.
+or Home closed, nothing is watched. Both are in the published preview.
 
 A job waiting for approval (exit 3) is not an event,
 and neither is a release the gate stopped (exit 5), which is stored as `gate_failed`. Storing an
 event never fails the command that stores it.
 
 The console shows conditions and events under its bell, with failure toasts for new events
-(see [`command-center.md`](command-center.md), on `main`, not in a published preview).
+(see [`command-center.md`](command-center.md)).
 
 Labels on containers are not authenticated, so container events are best effort. AgentBreeder
 sends nothing off the machine.

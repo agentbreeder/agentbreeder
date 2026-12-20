@@ -8,8 +8,8 @@ Implemented: `doctor`.
 
 `doctor` also checks, as advice only (never a failure), that the `agentbreeder` on `PATH` is this version: none is expected with npx or uvx (uv's temporary environment is skipped, so a stale install behind it is found), and a stale one from another install is named with the command to use instead.
 
-`doctor --only docker` runs only the Docker engine check (`docker version`, 10 s timeout) and keeps the exit code (1 when it fails); the console's Docker-down blocker polls `doctor --json --only docker` (on `main`, not in a published preview).
+`doctor --only docker` runs only the Docker engine check (`docker version`, 10 s timeout) and keeps the exit code (1 when it fails); the console's Docker-down blocker polls `doctor --json --only docker`.
 
-`doctor` also warns (never a failure) when cluster session directories are left in `~/.agentbreeder/kube-sessions/` by a killed `token`-provider command (#770 K1); the next cluster command removes those older than 70 minutes (on `main`, not in a published preview).
+`doctor` also warns (never a failure) when cluster session directories are left in `~/.agentbreeder/kube-sessions/` by a killed `token`-provider command (#770 K1); the next cluster command removes those older than 70 minutes.
 
 Flags: `agentbreeder doctor --help`.
