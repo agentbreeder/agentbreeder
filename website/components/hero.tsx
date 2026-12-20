@@ -5,7 +5,7 @@ import Link from 'next/link';
 import { CheckIcon, CircleIcon, CopyIcon, GitHubIcon, PauseIcon, PlayIcon } from './icons';
 
 // Pinned: keep in step with the released version (docs/cross-repo-sync.md).
-const INSTALL_CMD = 'npx agentbreeder@3.0.0-alpha.3 quickstart';
+const INSTALL_CMD = 'npx agentbreeder@3.0.0-alpha.4 quickstart';
 
 // A real schema-2 manifest: it validates with `agentbreeder validate` on main. The image digest
 // is shortened for display only.

@@ -30,7 +30,7 @@ not run on Linux, and **no production cluster has been tested**.
 ## Run it
 
 ```
-npx agentbreeder@3.0.0-alpha.3 up                               # needs Node 18+ and uv
+npx agentbreeder@3.0.0-alpha.4 up                               # needs Node 18+ and uv
 uvx --from "agentbreeder[eval]==3.0.0a4" agentbreeder up        # needs uv
 ```
 

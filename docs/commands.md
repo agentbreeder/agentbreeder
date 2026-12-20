@@ -1,6 +1,6 @@
 # Command reference
 
-To use the published preview, install `"agentbreeder[eval]==3.0.0a4"` from PyPI (pip or uvx) or run `npx agentbreeder@3.0.0-alpha.3`; a bare `pip install agentbreeder` installs 2.x. `npx` and `uvx` leave no `agentbreeder` command on `PATH`; `uv tool install "agentbreeder[eval]==3.0.0a4"` adds one. See the root README.
+To use the published preview, install `"agentbreeder[eval]==3.0.0a4"` from PyPI (pip or uvx) or run `npx agentbreeder@3.0.0-alpha.4`; a bare `pip install agentbreeder` installs 2.x. `npx` and `uvx` leave no `agentbreeder` command on `PATH`; `uv tool install "agentbreeder[eval]==3.0.0a4"` adds one. See the root README.
 
 For development, use a fresh virtual environment in a checkout and install `python -m pip install -e ".[dev]"`. Run `agentbreeder --help`, `agentbreeder validate src/agentbreeder/examples/http-agent/agent.yaml`, `agentbreeder doctor`, `python -m pytest`, `ruff check src tests`, and `python -m build`.
 

@@ -16,7 +16,7 @@ and only after a **deploy-time identity gate** confirms the agent in your identi
 
 **Tagline (site):** Know the agent. Gate the deploy. Audit every attempt.
 
-**What ships today (`3.0.0a4` preview on PyPI, `3.0.0-alpha.3` on npm until `3.0.0-alpha.4` is published; a bare `pip install agentbreeder` still gets 2.7.3; verified end to end on macOS + Docker Desktop). From the public registries on macOS, `quickstart` ran on pip/uvx/npx (a1, a2 and a3) and on pip/uvx (a4), the website guide with Gemini from pip (a4, arm64), Northwind 61/61 from pip (a1 and a3), `up` with Northwind 61/61 on local Docker and `kind` through npx (a2), and `up` starting through npx (a3); on Linux only install, `--version` and `doctor` ran (a1 and a3; a4 install and `--version` only):**
+**What ships today (`3.0.0a4` preview on PyPI, `3.0.0-alpha.4` on npm; a bare `pip install agentbreeder` still gets 2.7.3; verified end to end on macOS + Docker Desktop). From the public registries on macOS, `quickstart` ran on pip/uvx/npx (a1 to a4), the website guide with Gemini from pip (a4, arm64), Northwind 61/61 from pip (a1 and a3), `up` with Northwind 61/61 on local Docker and `kind` through npx (a2), and `up` starting through npx (a3); on Linux only install, `--version` and `doctor` ran (a1 and a3; a4 install and `--version` only):**
 - `validate` and `doctor`; a local Docker `deploy`/`status`/`remove` lifecycle with SQLite history
 - The identity gate (Entra, Keycloak, Okta (experimental), AWS, static file; only the static
   adapter is live-verified), Cedar/OPA/AuthZEN policy, second-person approval, a kill switch,
@@ -35,7 +35,7 @@ and only after a **deploy-time identity gate** confirms the agent in your identi
   env|down`, built-in postgres-pgvector, litellm and phoenix, project services built from source;
   see `docs/services.md`). Verified with `src/agentbreeder/examples/northwind` from scratch (61/61, 2026-11-08).
 
-**New in 3.0.0a4 (since `3.0.0a3`; on PyPI since 2026-12-20).** Run from a checkout or a local wheel,
+**New in 3.0.0a4 (since `3.0.0a3`; on PyPI and npm since 2026-12-20).** Run from a checkout or a local wheel,
 macOS x86_64 + Docker Desktop, except one sub-agent on `runtime/adk@1.5.1`, which also ran from PyPI on
 arm64; see `docs/runtimes.md` and the verification records it links:
 - Runtimes on the runtime kit (#1083): `runtime/langgraph@1.0.0` (verified for the starter and one
@@ -166,7 +166,7 @@ the pins frozen into the artifacts (`README.md`, `npm/README.md`, the Northwind 
 `install.mdx`, `what-ships` and the "on main, coming in 3.0.0a4" labels in `docs/` and the website
 change in a follow-up PR after the public-registry run, and claim only what that run covered.
 Website: what ran from PyPI is in the first `what-ships` row (`install.mdx` has had no verification
-tables since #1232), and the npx pins stay on `3.0.0-alpha.3` until npm has `3.0.0-alpha.4`. Cloud: no
+tables since #1232). Cloud: no
 code change (no OSS version pin);
 its `CLAUDE.md` records the version.
 

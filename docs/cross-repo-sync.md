@@ -8,7 +8,7 @@ AgentBreeder spans this repo (OSS, including `website/`) and `agentbreeder-cloud
 | Surface | State |
 |---|---|
 | PyPI `agentbreeder` | `3.0.0a4`, the focused rebuild as a pre-release (released 2026-12-20). A bare install still gets 2.7.3, the legacy 2.x release, because installers skip pre-releases unless pinned |
-| npm `agentbreeder` | `3.0.0-alpha.3` (tags `latest`, `next`), a launcher that runs the matching PyPI release through `uvx`. `3.0.0-alpha.4` is not published yet |
+| npm `agentbreeder` | `3.0.0-alpha.4` (tags `latest`, `next`), a launcher that runs the matching PyPI release through `uvx`. |
 | Website version badge | `3.0.0a4` (`website/components/footer.tsx`) |
 | `website/content/docs/` | Documents the focused rebuild (since 2026-11-07). 2.x is unmaintained and summarised in `legacy-2x.mdx`; its docs live at the `v2.7.3` tag. Old `/docs/preview/*` and 2.x URLs redirect (`website/next.config.mjs`) |
 | `agentbreeder-cloud` code | Imports no OSS module and doesn't read the manifest or call the CLI. A rebuild manifest change needs no Cloud code change today |
