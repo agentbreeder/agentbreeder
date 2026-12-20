@@ -8,6 +8,10 @@ updates:
       interval: weekly
     cooldown:
       default-days: 14
+    # scripts/ has its own entry below. Without this, one bad update there also blocks the shared
+    # `python` PR: #1243 dropped setuptools from scripts/build-requirements.txt.
+    exclude-paths:
+      - "scripts/**"
     # No PR when a range in pyproject.toml already allows the new version: CI installs the newest
     # allowed one on every run. Exact pins and versions outside a range still get PRs. A security
     # fix inside a range gets no PR either: raise that minimum by hand.
