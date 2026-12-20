@@ -8,10 +8,20 @@ updates:
       interval: weekly
     cooldown:
       default-days: 14
+    # No PR when a range in pyproject.toml already allows the new version: CI installs the newest
+    # allowed one on every run. Exact pins and versions outside a range still get PRs. A security
+    # fix inside a range gets no PR either: raise that minimum by hand.
+    versioning-strategy: increase-if-necessary
     groups:
-      # npm/constraints.txt pins both, and the versions must match: one PR, never two.
+      # npm/constraints.txt pins both of each pair, and their versions must match: one PR per
+      # pair, never two. A dependency joins the first group it matches, so `python` stays last.
       psycopg:
         patterns: ["psycopg", "psycopg-binary"]
+      pydantic:
+        patterns: ["pydantic", "pydantic-core"]
+      # Everything else in one PR, so CI runs once for all of it.
+      python:
+        patterns: ["*"]
   - package-ecosystem: pip
     directory: /scripts
     schedule:
@@ -24,6 +34,9 @@ updates:
       interval: weekly
     cooldown:
       default-days: 14
+    groups:
+      actions:
+        patterns: ["*"]
   - package-ecosystem: docker
     directory: /src/agentbreeder/examples/http-agent
     schedule:
