@@ -8,7 +8,7 @@ This project follows [Keep a Changelog](https://keepachangelog.com/en/1.0.0/) an
 
 ## [Unreleased]
 
-## [3.0.0a4] — 2026-11-22
+## [3.0.0a4] — 2026-12-20
 
 ### Added
 
@@ -379,6 +379,13 @@ This project follows [Keep a Changelog](https://keepachangelog.com/en/1.0.0/) an
 
 ### Changed
 
+- The website docs are now eleven short pages for beginners, with copy-paste steps and screenshots:
+  install, create an agent (with Claude or an IDE, by hand, or in the dashboard), add features,
+  voice and image examples, change, debug and settings (#1224, #1225, #1226, #1227, #1229). The
+  reference pages that were only on the website (models, guardrails, MCP, Kubernetes, sub-agents
+  and skills) moved to `docs/`; the old URLs redirect. Unused images, an unused website script and
+  the 2.x announcement post were removed.
+
 - Console Settings ▸ Security events show the source of an HTTP event as "Console (HTTP)" instead
   of "Browser" (#1180): the server cannot tell a browser from `curl` or a local container. The
   stored value is unchanged.
@@ -469,6 +476,10 @@ This project follows [Keep a Changelog](https://keepachangelog.com/en/1.0.0/) an
 
 ### Internal
 
+- CI runs once per pull request commit instead of twice, a new commit cancels the older run, the
+  main test suite uses four workers (`pytest-xdist`), and the console's browser tests are split
+  across four jobs (#1238).
+
 - The website's lint tooling uses `typescript-eslint` 8.73.0 (was 8.72.1), which depends on
   `minimatch` 11 and clears Dependabot alert #277 (#1168). Development dependency only.
 
@@ -552,6 +563,14 @@ This project follows [Keep a Changelog](https://keepachangelog.com/en/1.0.0/) an
   are unchanged.
 
 ### Fixed
+
+- The npm launcher's dependencies are resolved again for the release (#1209): PyYAML is now 6.0.5.
+  `scripts/sync_npm.py --write` now passes `--upgrade`, because `uv` otherwise keeps the versions
+  already in `npm/constraints.txt` and a rerun stayed on old ones.
+
+- The release requirements and `npm/constraints.txt` pin the same versions again: `psycopg` and
+  `psycopg-binary` are both 3.3.9, and Dependabot now updates them in one pull request. The
+  mismatch failed `install-smoke` on every pull request (#1209).
 
 - The `token` provider's mint no longer runs `kubectl create token --duration Nm -- <sa>`, which
   kubectl 1.31 rejects client-side ("exactly one NAME is required, got 0") (#1205). The service
