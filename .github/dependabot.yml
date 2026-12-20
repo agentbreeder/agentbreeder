@@ -16,6 +16,16 @@ updates:
     # allowed one on every run. Exact pins and versions outside a range still get PRs. A security
     # fix inside a range gets no PR either: raise that minimum by hand.
     versioning-strategy: increase-if-necessary
+    # The runtime kit's tests use these pins, which match the kit runtimes' locks (pyproject.toml),
+    # so raise them by hand together with those locks. Dependabot skips `update-types` rules for
+    # security updates, so those still get PRs.
+    ignore:
+      - dependency-name: "h11"
+        update-types: ["version-update:semver-major", "version-update:semver-minor", "version-update:semver-patch"]
+      - dependency-name: "httpx"
+        update-types: ["version-update:semver-major", "version-update:semver-minor", "version-update:semver-patch"]
+      - dependency-name: "opentelemetry-sdk"
+        update-types: ["version-update:semver-major", "version-update:semver-minor", "version-update:semver-patch"]
     groups:
       # npm/constraints.txt pins both of each pair, and their versions must match: one PR per
       # pair, never two. A dependency joins the first group it matches, so `python` stays last.
