@@ -1,6 +1,6 @@
 # Command reference
 
-To use the published preview, install `"agentbreeder[eval]==3.0.0a2"` from PyPI (pip or uvx) or run `npx agentbreeder@3.0.0-alpha.2`; a bare `pip install agentbreeder` installs 2.x. `npx` and `uvx` leave no `agentbreeder` command on `PATH`; `uv tool install "agentbreeder[eval]==3.0.0a2"` adds one. See the root README.
+To use the published preview, install `"agentbreeder[eval]==3.0.0a4"` from PyPI (pip or uvx) or run `npx agentbreeder@3.0.0-alpha.3`; a bare `pip install agentbreeder` installs 2.x. `npx` and `uvx` leave no `agentbreeder` command on `PATH`; `uv tool install "agentbreeder[eval]==3.0.0a4"` adds one. See the root README.
 
 For development, use a fresh virtual environment in a checkout and install `python -m pip install -e ".[dev]"`. Run `agentbreeder --help`, `agentbreeder validate src/agentbreeder/examples/http-agent/agent.yaml`, `agentbreeder doctor`, `python -m pytest`, `ruff check src tests`, and `python -m build`.
 
@@ -8,11 +8,11 @@ One page per command is in [`commands/`](commands/); the index is below.
 
 ## Common to several commands
 
-`--stack DIR` on `build`, `deploy`, `eval`, `release`, `status`, `remove` and `reconcile` uses a stack's demo operator config written by `services up` (see [`services`](commands/services.md)). `--stack DIR` no longer creates a stack directory for a stack that was never brought up (on `main`, not in a published preview).
+`--stack DIR` on `build`, `deploy`, `eval`, `release`, `status`, `remove` and `reconcile` uses a stack's demo operator config written by `services up` (see [`services`](commands/services.md)). `--stack DIR` no longer creates a stack directory for a stack that was never brought up.
 
-Commands that end a step print a `Next:` line in the form you launched with (`agentbreeder`, `npx agentbreeder@<ver>`, `uvx --from 'agentbreeder[eval]==<ver>' agentbreeder` or `python -m agentbreeder`), with the `--stack` and `--environment` they used; `build` points at `release`, never at a production `deploy` (on `main`, not in a published preview).
+Commands that end a step print a `Next:` line in the form you launched with (`agentbreeder`, `npx agentbreeder@<ver>`, `uvx --from 'agentbreeder[eval]==<ver>' agentbreeder` or `python -m agentbreeder`), with the `--stack` and `--environment` they used; `build` points at `release`, never at a production `deploy`.
 
-When the terminal's Ctrl-C or a SIGTERM/SIGHUP for the whole process group reaches the docker or kubectl child of `logs --follow`, `services logs --follow`, `watch` or `services usage --follow` first, the child's exit (killed by the signal, or 130, 143 or 129 when it caught it) ends the command like the signal itself: the end record's reason is `interrupt` or `signal`, exit 0. On Docker 27.5, `docker compose logs -f` exits 130 after SIGINT and SIGTERM, while `docker logs -f` and `docker events` exit 1, which still reads as a failure in that race; kubectl was not checked. The CLI's own handler usually records the stop first (on `main`, not in a published preview).
+When the terminal's Ctrl-C or a SIGTERM/SIGHUP for the whole process group reaches the docker or kubectl child of `logs --follow`, `services logs --follow`, `watch` or `services usage --follow` first, the child's exit (killed by the signal, or 130, 143 or 129 when it caught it) ends the command like the signal itself: the end record's reason is `interrupt` or `signal`, exit 0. On Docker 27.5, `docker compose logs -f` exits 130 after SIGINT and SIGTERM, while `docker logs -f` and `docker events` exit 1, which still reads as a failure in that race; kubectl was not checked. The CLI's own handler usually records the stop first.
 
 Run `agentbreeder COMMAND --help` for flags; see the root README for the demo.
 

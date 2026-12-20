@@ -1,6 +1,6 @@
 # `runtime/openai-agents@1.0.0`
 
-**Status:** on `main` once merged, not in a published preview. Run end to end on macOS x86_64
+**Status:** in `3.0.0a4`. Run end to end on macOS x86_64
 (2026-11-20): Northwind passed its 61-case eval gate on local Docker and on `kind`, and
 `agentbreeder conformance` gave 26 pass, 0 fail and 13 not run of 39. arm64 has not been run, the
 kit-profile conformance checks are not built, and the OpenAI Agents SDK is not a supported

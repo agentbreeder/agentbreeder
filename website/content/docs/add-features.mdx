@@ -6,14 +6,14 @@ description: "Copy-and-paste snippets to give your AgentBreeder agent memory, MC
 These snippets add to the `shop` agent from [Create an agent](/docs/your-own-agent). Use any you need,
 in any order, then do [Release it](#release-it) once at the end.
 
-| Feature | Works in `3.0.0a3`? |
+| Feature | Works in `3.0.0a4`? |
 |---|---|
 | [Short-term memory](#short-term-memory) | Yes, always on |
 | [Long-term memory](#long-term-memory) | Yes |
 | Vector RAG | Yes. You added it in [step 5](/docs/your-own-agent#5-add-your-documents-rag) |
 | [Graph RAG](#graph-rag) | Not built in. You add it as a tool |
-| [MCP tools](#mcp-tools) | Yes |
-| [Several agents working together](#several-agents-orchestration) | Needs `3.0.0a4`, not released yet |
+| [MCP tools](#mcp-tools) | Yes, but not tested on this version |
+| [Several agents working together](#several-agents-orchestration) | Yes |
 | [Agent-to-agent (A2A)](#agent-to-agent-a2a) | No |
 
 ## Short-term memory
@@ -155,12 +155,6 @@ agentbreeder mcp grant shop github list_issues
 The agent can see every repository the token can see, so limit the token to the ones it needs.
 
 ## Several agents (orchestration)
-
-**Needs `3.0.0a4`, which isn't on PyPI yet.** To try it, install from GitHub:
-
-```sh
-pip install "agentbreeder[eval] @ git+https://github.com/agentbreeder/agentbreeder"
-```
 
 Your main agent can ask specialist agents for help. Each has its own prompt and tools. The main agent
 decides who to ask and writes the reply. This example gives the `product-graph` tool to a specialist:

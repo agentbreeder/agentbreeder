@@ -1,11 +1,11 @@
 # Your first agent
 
-From an empty directory to a released agent of your own that answers a message. This is on
-`main`, not in a published preview: `3.0.0a2` has no `new agent`, `next` or `invoke`. Steps 1
-to 7 ran once end to end with this starter from a checkout on macOS with Docker Desktop and a
-Gemini key (2026-11-12: `release` 2/2, then an `invoke` reply). Step 8 has not been run with the
-starter (Northwind passed it on local `kind`, see the console page, `command-center.md`).
-Nothing here has been run from a published package or on Linux.
+From an empty directory to a released agent of your own that answers a message. Steps 1
+to 7 ran end to end from a checkout on macOS (2026-11-12). Their main commands (`new agent`, `services up`,
+`build`, `release`, `invoke`) also ran from the published `3.0.0a4` on 2026-12-20, with this starter and
+Gemini ([record](superpowers/verification/1209-a4-published.md)). Step 8 has not been run with the starter
+(Northwind passed it on local `kind`, see the console page, `command-center.md`). Nothing here has been
+run on Linux.
 
 The steps are the ones `agentbreeder next` checks, in the same order and with the same commands
 (`src/agentbreeder/guide.py` and `guide_checks.py` define them;
@@ -41,8 +41,7 @@ cd hello
 What you see: the files written (`agent.yaml`, `stack.yaml`, `stack/litellm/config.yaml`,
 `src/prompt/`, `src/evals/`), "Published prompt/hello-prompt@0.1.0 and eval/hello-evals@0.1.0
 into registry/ and wrote agent.lock", and `Next: … next …`. This page uses `--model gemini`.
-`openrouter` and `openai` have also been run end to end with their default models (on `main`, not
-in a published preview, #1020); `anthropic` is offered, config-only (see `commands/new.md`).
+`openrouter` and `openai` have also been run end to end with their default models (#1020); `anthropic` is offered, config-only (see `commands/new.md`).
 `agentbreeder quickstart` ends with the same `new agent` command. For a directory you already made and left empty, `next DIR` suggests
 writing the starter into it (with the directory's absolute path, and its name as the agent's
 name when that is a valid one); run inside that empty directory, that is:

@@ -1,8 +1,10 @@
 # Runtimes, frameworks and conformance
 
-**Status:** everything on this page except `runtime/adk` 1.3.0 and 1.4.0 is on `main`, not in a
-published preview. Every run named here was on macOS 13 x86_64 with Docker Desktop (and, where
-it says so, a local `kind` cluster). No runtime was run on arm64, on Linux or on a production
+**Status:** everything on this page is in `3.0.0a4` unless its row says otherwise. Every run in the
+table was on macOS 13 x86_64 with Docker Desktop (and, where
+it says so, a local `kind` cluster). On arm64 (Apple silicon) only `runtime/adk@1.4.0` (the website guide's agent with documents and a tool)
+and `@1.5.1` (the same agent with one sub-agent) ran, from the published `3.0.0a4` with Gemini on
+2026-12-20 ([record](superpowers/verification/1209-a4-published.md)). No runtime was run on Linux or on a production
 Kubernetes cluster.
 
 A **runtime** is the agent server `agentbreeder build` puts in the image: a registry version
@@ -10,7 +12,7 @@ A **runtime** is the agent server `agentbreeder build` puts in the image: a regi
 `manifest.yaml`. The author writes no server code; `agent.yaml` pins the runtime with
 `runtime:`. The engine reads every framework fact (protocol, profile, capabilities, limits,
 reserved tool names) from that manifest, never from the framework's name (#1083 F1). The keys
-are in [Runtime versions](registry.md#runtime-versions-on-main-not-in-a-published-preview);
+are in [Runtime versions](registry.md#runtime-versions);
 `agentbreeder registry runtimes [--json]` lists what each installed version supports.
 
 ## The runtimes
@@ -83,7 +85,7 @@ runtime is called conformant. Reports go to `~/.agentbreeder/conformance/<name>/
 ## See also
 
 - [agent-yaml.md](agent-yaml.md): `runtime:`, `subagents:`, `skills:` and `limits:`.
-- [registry.md](registry.md#runtime-versions-on-main-not-in-a-published-preview): the manifest
+- [registry.md](registry.md#runtime-versions): the manifest
   keys, `modules.json` and legacy versions.
 - [local-deployment.md](local-deployment.md) and [command-center.md](command-center.md): how a
   kit or two-uid deployment runs on Docker and `kind`.

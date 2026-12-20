@@ -1,6 +1,6 @@
 # `agentbreeder next --json`: the guided-path contract
 
-Status: **on `main`, not in a published preview** (#820). `agentbreeder next` prints this; the
+`agentbreeder next` prints this; the
 local console builds its checklist, "Next" pill, empty-state buttons and job result rows from it.
 The models live in `src/agentbreeder/guide.py` and the checks in `src/agentbreeder/guide_checks.py`;
 `docs/next.schema.json` is generated from the models and a test keeps the two equal; another test
@@ -196,7 +196,7 @@ When several codes apply, the step reports the first in the table's order. Notes
   cause in fixed words. `data.up_failure` is `{code, cause}` (`cause` may be null). A recorded
   failure reopens the step even when an older `up` wrote the operator config; a later
   successful `up` clears it. Only coded failures are recorded: an interrupted run is not. The
-  record keeps the codes only, never the error's message (on `main`, not in a published preview).
+  record keeps the codes only, never the error's message.
 - `KEYS_CONFIG_INVALID`: the LiteLLM config fails AgentBreeder's review (`services up` would
   refuse it); `message` names the field, never its value.
 - `PROJECT_INVALID` and `REF_UNRESOLVED`: `data.error_code` is the validator's code; `message`

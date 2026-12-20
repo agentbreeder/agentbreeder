@@ -16,7 +16,7 @@ Make a folder for your agents, then install AgentBreeder in it:
 mkdir my-agent && cd my-agent
 python3 -m venv .venv
 source .venv/bin/activate
-pip install "agentbreeder[eval]==3.0.0a3"
+pip install "agentbreeder[eval]==3.0.0a4"
 agentbreeder doctor
 ```
 
@@ -157,8 +157,11 @@ The runtime passes `rt` to every tool. The model never sees or sets it:
 |---|---|
 | `rt.customer`, `rt.session` | who is asking. Filter every lookup by `rt.customer` |
 | `rt.db` | the agent's Postgres connection: `rt.db.execute(sql, params)` |
+| `rt.memory.add_note(rt.customer, text)` | save a fact for [later conversations](/docs/add-features#long-term-memory) |
 | `rt.record("web", {"title": ..., "url": ...})` | show a link under the reply |
 | `raise ValueError("...")` | tell the model the call failed, and why |
+
+[Every `rt` field](https://github.com/agentbreeder/agentbreeder/blob/main/docs/registry.md#writing-a-tool)
 
 ## 7. Add tests
 

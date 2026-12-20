@@ -4,8 +4,8 @@
 an agent project, start its backing services, run the eval-gated release to local Docker, and deploy
 that same image to a local Kubernetes cluster.
 
-`3.0.0a2` and earlier call it the command center, and the runs recorded below used that name; on
-`main` it is the console (#816). This page keeps its file name, `command-center.md`, because
+`3.0.0a2` and earlier call it the command center, and the runs recorded below used that name; since
+`3.0.0a3` it is the console (#816). This page keeps its file name, `command-center.md`, because
 links point to it.
 
 **What has been run.** From a source checkout on macOS with Docker Desktop, on 2026-11-10, against
@@ -30,12 +30,12 @@ not run on Linux, and **no production cluster has been tested**.
 ## Run it
 
 ```
-npx agentbreeder@3.0.0-alpha.2 up                               # needs Node 18+ and uv
-uvx --from "agentbreeder[eval]==3.0.0a2" agentbreeder up        # needs uv
+npx agentbreeder@3.0.0-alpha.3 up                               # needs Node 18+ and uv
+uvx --from "agentbreeder[eval]==3.0.0a4" agentbreeder up        # needs uv
 ```
 
 Each prints a one-time link and opens it. Pin the version: a bare `pip install agentbreeder` installs
-the unmaintained 2.x. With pip, install `"agentbreeder[eval]==3.0.0a2"` in a virtual environment
+the unmaintained 2.x. With pip, install `"agentbreeder[eval]==3.0.0a4"` in a virtual environment
 and run `agentbreeder up` (on `3.0.0a2` this path has run only in the TestPyPI rehearsal, with
 `--no-browser`); from a checkout, `pip install -e ".[eval]"`. The Northwind eval gate
 needs the `[eval]` extra, which the uvx and npx commands include. The cluster steps also need
@@ -48,7 +48,7 @@ the grant and starts its services. Stopping the server leaves services and deplo
 `agentbreeder services down` and `agentbreeder remove`.
 
 The same steps work without the UI, with `agentbreeder` on your `PATH` (a pip install or a
-checkout; `uv tool install "agentbreeder[eval]==3.0.0a2"` also adds the command, but only
+checkout; `uv tool install "agentbreeder[eval]==3.0.0a4"` also adds the command, but only
 `--version`, `doctor` and `quickstart` have been run that way). `npx` and `uvx` do not install that
 command; with them, repeat the prefix for each command. These commands ran from a checkout on
 2026-11-10; on `3.0.0a2` they ran only as command-center jobs.
@@ -65,12 +65,11 @@ agentbreeder cluster down --stack DIR
 ```
 
 `deploy` and `remove` take `--local` or `--cluster`, which must match the manifest's target.
-`cluster down` also removes the registry container's anonymous volume, and needs `kind` on `PATH`
-(on `main`, not in a published preview).
+`cluster down` also removes the registry container's anonymous volume, and needs `kind` on `PATH`.
 
-### The console shell (#816): on `main`, not in a published preview
+### The console shell (#816)
 
-On `main` the walkthrough column is replaced by a console shell (Preact + htm, no build step):
+The walkthrough column is replaced by a console shell (Preact + htm, no build step):
 
 - **Sidebar** with one entry per screen that works: Home, Services, Build and release, Deployments,
   Logs, Registry ▸ Prompts, Eval sets, Tools, Skills, Knowledge, MCP servers, Service definitions and
@@ -106,7 +105,7 @@ On `main` the walkthrough column is replaced by a console shell (Preact + htm, n
   - A service with no running container (after `services down`, say) shows its last host ports
     as "not listening (last: …)". Stop services is off with "The services are stopped." when
     every service is absent; it stays on for exited containers, which `services down` also
-    removes (#882, on `main`, not in a published preview).
+    removes (#882).
   - Release candidates carry a violet "candidate, temporary" label.
   - Notices belong to their screen and clear when you leave it.
   - Measured cost figures appear only for the onboarded Northwind example.
@@ -139,7 +138,7 @@ Docker and on `kind` through the console's API, every screen was opened in Chrom
 ran from the UI (three leftover Docker objects of the stack were then removed by hand). Onboarding,
 the grant review, a full release and the cluster connect and deploy were not clicked in the browser.
 
-### Notifications (#827, M11 console half): on `main`, not in a published preview
+### Notifications (#827, M11 console half)
 
 A **bell** in the top bar (between the Jobs pill and the theme toggle) shows one number: the
 project in scope's **conditions** (exactly `agentbreeder next`'s, from the read the console
@@ -168,7 +167,7 @@ for an event stored after load and not again once dismissed, the gate summary re
 375 px, axe in light and dark). Not run on a real stack: the acceptance (stop a service and see
 its condition appear and clear; a clean release stores no event) needs Docker.
 
-### Sign-in (#818): on `main`, not in a published preview
+### Sign-in (#818)
 
 The console has one user, `admin@localhost`, and a password with no shared default.
 
@@ -233,7 +232,7 @@ re-auth dialog. Run from a wheel built from `main` in a clean sandbox on macOS (
 from the default bridge, a click-through in Chrome driven by Playwright, and the upgrade from a
 3.0.0a2 console. Not run: the Claude in Chrome extension, the 5-minute cap reached live, Linux.
 
-### Design system v2 (#1116): on `main`, not in a published preview
+### Design system v2 (#1116)
 
 The console follows design system v2 (spec `docs/superpowers/specs/2026-11-16-design-system-v2.md`).
 It lands together with the website's v2 switch (#1115), not before:
@@ -263,7 +262,7 @@ keyboard, glass on the header, menu and dialog only, the gate line, and axe in l
 layered utility. Not tested: Safari and Firefox, and the reduced-transparency fallback in a
 browser.
 
-### The registry browser (#824): on `main`, not in a published preview
+### The registry browser (#824)
 
 Registry ▸ one page per kind (prompt, eval set, tool, knowledge, MCP server, service definition,
 runtime) for the project in scope. Prompts, eval sets and tool code are edited from the detail
@@ -297,7 +296,7 @@ Python's `difflib.unified_diff` of the files, `tool/orders@1.0.0` shows Northwin
 deployed, a failed verification shows on the list and the version, and axe passes in light and dark.
 Not yet run against a real deployment: that is the M8 console verification.
 
-### Prompt editing and "Move agent to this version" (#826, first part): on `main`, not in a published preview
+### Prompt editing and "Move agent to this version" (#826, first part)
 
 A prompt's detail page (`#/registry/prompts/NAME`) has an **Edit X.Y.Z** card for the version
 shown, when that version is in the project's `./registry`. A built-in or shared-path version
@@ -335,7 +334,7 @@ with Playwright over a copy of Northwind: edit, review, save 1.0.2, move the age
 build; a second save of an existing version; Discard. Not yet run as the M10 acceptance (edit the
 starter's prompt, move, release with the eval gate): that is batched with the milestone checks.
 
-### Eval-set case editor (#826, second part): on `main`, not in a published preview
+### Eval-set case editor (#826, second part)
 
 An eval set's detail page (`#/registry/evals/NAME`) has the same **Edit X.Y.Z** card, with the
 same review and save (`registry edit … --dry-run`, then `--expect-digest`), the same version
@@ -377,7 +376,7 @@ case without a reference refused as `EVAL_INVALID` at line 3) and with Playwrigh
 before review; Discard. The M10 acceptance (a broken case blocks a release) is batched with the
 milestone checks.
 
-### Tool code editing and "Fork to edit" (#828, M12): on `main`, not in a published preview
+### Tool code editing and "Fork to edit" (#828, M12)
 
 A tool's detail (`#/registry/tools/NAME`) has the same **Edit X.Y.Z** card for a project version,
 for its **Python source under `src/`** only. `tool.yaml` (what the model sees) and other files are
@@ -409,7 +408,7 @@ tool check's refusal, axe in light and dark). Not yet run as the M12 acceptance 
 `tool/orders`, move Northwind to it, release with the eval gate, 61/61): that is batched with the
 milestone checks.
 
-### Registry ▸ Skills and the safe Markdown renderer (#1059 UI-R): on `main`, not in a published preview
+### Registry ▸ Skills and the safe Markdown renderer (#1059 UI-R)
 
 **Registry ▸ Skills** (`#/registry/skills`) lists `skill/` versions like every kind, with a
 seventh column, **Code**, from `registry list --json`'s `code` per row: "Instructions" (`text`),
@@ -449,7 +448,7 @@ scripts, the diff line, the corpus in a real DOM with allowed elements and attri
 request leaving the console, the Import review of a pack and a script skill, 320 and 375 px, axe
 in light and dark). Not run on a real stack.
 
-### Import a version by path (#825, M9a, first part): on `main`, not in a published preview
+### Import a version by path (#825, M9a, first part)
 
 **Registry ▸ Import** (`#/registry/import`, also linked under every registry list) copies a
 registry version directory from anywhere on this machine (another project, a shared folder, a
@@ -490,7 +489,7 @@ changed after its review, the link from the registry lists, axe in light and dar
 built-in service forked, a tool import's confirm), which is batched with the milestone checks.
 Forking from the registry browser is the second part (below).
 
-### Fork in the registry browser (#825, M9a, second part): on `main`, not in a published preview
+### Fork in the registry browser (#825, M9a, second part)
 
 Every version outside the project registry (built in, or on `AGENTBREEDER_REGISTRY_PATH`) can be
 forked into it, not only the kinds the console edits. Prompts, eval sets, tools and knowledge keep
@@ -520,7 +519,7 @@ the confirm, a runtime forked under another name opening its new page, the tool'
 with the confirm, axe in light and dark). Not yet run as the M9a acceptance, which is batched with
 the milestone checks.
 
-### Tool detail (#828, M12): on `main`, not in a published preview
+### Tool detail (#828, M12)
 
 A tool's version card in Registry ▸ Tools (`#/registry/tools/NAME`) adds, above its files:
 
@@ -542,7 +541,7 @@ shows both functions and their signatures, a module whose top level raises still
 signatures (nothing is imported), a renamed function says why it has no signature, other kinds
 show no Functions, and axe passes in light and dark.
 
-### Tool execution log (#828, M12): on `main`, not in a published preview
+### Tool execution log (#828, M12)
 
 Below a tool version's Functions, **Execution log** lists the calls the agent runtime recorded,
 newest first: time, agent, version, function, status, latency, turn id, trace id and database
@@ -573,7 +572,7 @@ arguments gone on Hide while a slow read runs, scope, window and agent reach the
 and an empty log, axe in light and dark). Not yet run against a real stack's database: that is
 the M12 acceptance, batched with the milestone checks.
 
-### Knowledge index status (#830, M14, first part): on `main`, not in a published preview
+### Knowledge index status (#830, M14, first part)
 
 Below a knowledge version's facts, **Index status** compares the version's documents with the
 table the runtime indexed them into: the state (**Fresh**, **Stale** or **Not indexed**, with
@@ -602,7 +601,7 @@ scripted `knowledge status` (fresh, stale with a note, a refusal, Refresh, no st
 kinds, axe in light and dark). Not yet run against a real stack's database: that is the M14
 acceptance, batched with the milestone checks.
 
-### Knowledge documents (#830, M14, second part): on `main`, not in a published preview
+### Knowledge documents (#830, M14, second part)
 
 A project knowledge version's **Edit** card changes its documents, `docs/NAME.md` or
 `docs/NAME.txt` (the files the runtime indexes), the same way prompts are edited: every change
@@ -631,7 +630,7 @@ Northwind (edit, add with refused names, remove refused while there are unsaved 
 warning in each review, axe in light and dark). Not yet run: a release after the change and the
 retrieval and status checks of the M14 acceptance, batched with the milestone checks.
 
-### MCP grants (#831, M15, first part): on `main`, not in a published preview
+### MCP grants (#831, M15, first part)
 
 **MCP grants** (`#/mcp`, next to Services) shows the project's MCP servers and who may use their
 tools, and changes a grant (see the next section).
@@ -669,7 +668,7 @@ a scripted `services status` (pins and grants, drift naming the terminal repin, 
 first `services up`, axe in light and dark). Not run against live relays: that is the M15
 acceptance (Docker and a `GITHUB_MCP_TOKEN`), batched with the milestone checks.
 
-### Grant and revoke MCP tools (#831, M15, second part): on `main`, not in a published preview
+### Grant and revoke MCP tools (#831, M15, second part)
 
 **Change a grant**, on the MCP grants screen, edits one agent's grant in `stack.yaml`
 (`environment.agents.AGENT.mcp.SERVER`) through `agentbreeder mcp grant|revoke AGENT SERVER
@@ -720,7 +719,7 @@ a scripted in-use revoke, and axe in light and dark. Not run: the grant reaching
 The relay's Logs link is hidden when its name is over the console log route's 31 characters (a
 server name of 28 or more); read those logs with `agentbreeder services logs DIR mcp-NAME`.
 
-### Starting services for a stack with MCP servers (#831, M15, third part): on `main`, not in a published preview
+### Starting services for a stack with MCP servers (#831, M15, third part)
 
 Services' **Review and update** used to refuse a stack with `mcp:` servers. The review now
 lists them under **MCP servers**, from `services plan --json`. For each server it shows the
@@ -816,7 +815,7 @@ with the digest, an unticked one without a repin, a refused read and a failing a
 nothing to tick, Start waits for the read, axe in light and dark. Not run against live relays
 (Docker and a `GITHUB_MCP_TOKEN`), batched with the M15 acceptance.
 
-### The Audit view (#824, part 2): on `main`, not in a published preview
+### The Audit view (#824, part 2)
 
 Governance ▸ Audit shows the verify result in words and the project's audit rows, 50 to a page,
 newest first. Older and Newer step through pages with `audit list --before SEQ`: the server asks
@@ -847,7 +846,7 @@ exactly 50 rows has no older page; untrusted reason and agent text shows as text
 light and dark on the first and second page. Not yet run against a real deployment: that
 is the M8 console verification.
 
-### The eval report viewer (#932): on `main`, not in a published preview
+### The eval report viewer (#932)
 
 An Audit release row's run id, and each scored release on an agent's Releases tab ("Eval
 report"), open `#/audit/evals/RUN/AGENT` (or `#/audit/evals/RUN` when the agent is not known).
@@ -889,7 +888,7 @@ request, a failed read with Retry, a failed content read and the way back, a bad
 name reading nothing, and axe in light and dark. Not yet run against a real release; that
 is part of the M8 console verification.
 
-### The gate-failed view (#826, third part): on `main`, not in a published preview
+### The gate-failed view (#826, third part)
 
 When an agent's latest release (the newest release run in the project's audit log, rollbacks
 aside) ended `eval_failed`, the agent's **Overview** and **Build and release** start with two
@@ -930,7 +929,7 @@ replies on request, Edit case opening the case, a later pass hiding the view, Bu
 and axe in light and dark. Not yet run after a real failed release; that is part of the M10
 acceptance, batched with the milestone checks.
 
-### The guided path and Create starter (#820): on `main`, not in a published preview
+### The guided path and Create starter (#820)
 
 The console reads `agentbreeder next PROJECT --environment ENV --json` (the contract in
 `next.md`) for the project in scope, once when the scope changes and again when one of its jobs
@@ -972,7 +971,7 @@ models (every step's state, title and reason match the JSON; a stale lock; a fai
 result row after a build), with axe in light and dark. Not yet run against real services: that is
 the M4 verification (`superpowers/verification/M4.md`).
 
-### Logs (#821, first part): on `main`, not in a published preview
+### Logs (#821, first part)
 
 **Logs** (in the sidebar, and a **Logs** link on every Services and Deployments row) reads one
 snapshot of a stack service's or a deployment's logs:
@@ -1016,7 +1015,7 @@ search, wrap, copy, the coded empty states, a deployment's Previous container) w
 and dark, and on the server with a fake CLI (argv, refused options, the answer's shape, no cache).
 Not yet run against real services.
 
-### Follow a log (#821, second part): on `main`, not in a published preview
+### Follow a log (#821, second part)
 
 **Follow** (beside Read again) streams the log as it is written. The server starts one CLI child
 for that tab, the snapshot read's command with `--follow`:
@@ -1061,7 +1060,7 @@ latest, scroll-up pause, a stopped container, a failed follow, leaving the page,
 the previous-container refusal, axe in light and dark). Not yet run against real services: that
 is the M5 acceptance, batched with the milestone verifications.
 
-### Try it (#823, first part): on `main`, not in a published preview
+### Try it (#823, first part)
 
 **Try it** chats with a project's production deployment. It opens from a **Try it** link on a
 Deployments row (production, local and `ready` only) and from the guided path's Try it step, at
@@ -1103,7 +1102,7 @@ header: the inspector then says "Not measured" and why. Tested with a fake CLI a
 scripted gateway responses, and shown live on Northwind (2026-11-15, `906-cost.md`: "$0.003538
 (LiteLLM's estimate, reported by the runtime)", within rounding of LiteLLM's spend log).
 
-**Trace spans** (#907, on `main`, not in a published preview): a turn with a trace ID has a
+**Trace spans** (#907): a turn with a trace ID has a
 second disclosure beside Turn details. The first time it is opened, the server runs
 `traces --trace ID --stack DIR --environment ENV --json` (a fixed argv, never cached; see
 [`traces.md`](traces.md)) through `GET /api/projects/ID/traces/TRACE_ID`. It shows the trace in
@@ -1124,7 +1123,7 @@ no traces. Tested with a fake CLI, and run against a live Phoenix on Northwind (
 was partial (6 of 11 spans, no root, and wrongly "Matched by time"; #1010). A later read had the
 full tree. The tree's token total counts each model call twice (#1009).
 
-**Runtime 1.3.0 and 1.4.0 facts** (#1062, on `main`, not in a published preview; tested with a
+**Runtime 1.3.0 and 1.4.0 facts** (#1062; tested with a
 fake CLI only, not yet against a live runtime). The 1.3.0 fields follow `invoke --json`
 ([`commands/invoke.md`](commands/invoke.md)) and `traces --json` ([`traces.md`](traces.md)).
 `runtime/adk@1.4.0` (`MODEL_BLOCKED`, unknown tools, cached prompt tokens, a guardrail block) is
@@ -1178,14 +1177,14 @@ all, a timeout or a crash count as possibly sent.
 
 Try it is also the **Try it** tab of the agent's detail (below), at the same address.
 
-### Onboard an agent.yaml alone (#823, third part): on `main`, not in a published preview
+### Onboard an agent.yaml alone (#823, third part)
 
 Home's **Add a project** card has a fourth form, **An agent.yaml alone**: the path of an
 `agent.yaml` (or its directory), the agent's `name:` and a model provider (gemini, openai or
 openrouter, which have been run end to end with their default models, or anthropic, which is
 config-only), with an optional model id that replaces the default; with another model id for a
 verified provider, the preview says only the default has been run end to end (openrouter and
-openai since #1020, on `main`, not in a published preview). It is a three-tier
+openai since #1020). It is a three-tier
 confirm:
 
 1. **Preview** runs `agentbreeder new agent NAME --model PROVIDER [--model-id=ID]
@@ -1225,7 +1224,7 @@ fake `invoke` (argv and stdin, refused requests, the answer's allow-list, no sta
 stored, the in-flight cap, shutdown). Not yet run against a real deployment; that is the M7
 verification.
 
-### Build an agent (#833, M17): on `main`, not in a published preview
+### Build an agent (#833, M17)
 
 Home's **Add a project** card links to **Build an agent** (`#/build`), a form beside a sticky
 preview. The form has the agent's name, the model provider (gemini, openai and openrouter, the
@@ -1244,7 +1243,7 @@ directory of documents, publish or import it into a registry on `AGENTBREEDER_RE
 first: the form does not import a path. The browser never builds YAML: it sends the form as `new agent --from-spec`'s JSON spec
 (`docs/commands/new.md`).
 
-**Framework** (#1085 S1, on `main`, not in a published preview) is the first field after the
+**Framework** (#1085 S1) is the first field after the
 name: one radio per framework that has a `runtime/` version, named by the framework's own name
 alone. Under each radio a second line gives the ref and its status, and a third line the runtime's
 own note when its manifest has one; both are tied to the radio with `aria-describedby`. A
@@ -1255,7 +1254,7 @@ text when there is one), and a change of framework or version is announced once 
 combination), even though `1.5.0` is newer and run end to end; another framework starts on its
 newest version run end to end, else its newest. Frameworks with a version run end to end come first, then
 by name. **The built-in registry has Google ADK and, since #1163, LangGraph
-(`runtime/langgraph@1.0.0`)**. On `main`, LangGraph is in `agentspec.VERIFIED` for the starter's parts
+(`runtime/langgraph@1.0.0`)**. LangGraph is in `agentspec.VERIFIED` for the starter's parts
 and one tool with Gemini (macOS x86_64 only), so Create accepts those. A LangGraph agent was built,
 its services started, released (1/1) and chatted with (two turns, history kept) in this console
 from a wheel in a clean sandbox, driven by Playwright in Chrome
@@ -1336,8 +1335,7 @@ It is a three-tier confirm:
    A form edit, a different pick included, clears the tick. A runtime from outside the built-in
    registry (#1085 S1) is listed in the same box, worded as for a tool.
 3. **Create agent and add project** is on only for a combination run end to end
-   (`combination.verified`: today gemini with a prompt and evals, alone or with one path tool, on
-   `main`, not in a published preview, #833, and openrouter with a prompt and evals alone,
+   (`combination.verified`: today gemini with a prompt and evals, alone or with one path tool, #833, and openrouter with a prompt and evals alone,
    #1020; no combination with two or more tools or with MCP servers has been run end to end
    yet). A combination is keyed by the runtime's name (`agentspec.VERIFIED`), and every one of
    them ran on the default version, `runtime/adk@1.4.0`: so Create is off for any other version,
@@ -1356,7 +1354,7 @@ refuses, or a destination that is not empty). The server checks the spec's shape
 fields, `schema_version` 1 or 2, the name, provider and model id, no knowledge: `SPEC_UNSUPPORTED`;
 pinned `tool/` refs, one version per tool, at most 50; `mcp/` servers as `{ref, tools}`, one
 version per server, 1 to 100 distinct tool names each, at most 10; at most 256 KiB for version 1
-and 512 KiB for version 2) and runs nothing when they fail. On `main`, not in a published preview
+and 512 KiB for version 2) and runs nothing when they fail. In the published preview
 (#1058 SP): a version 1 body with a version 2 field (`runtime`, `subagents`, `skills`, `limits`,
 a case's `tags` or a sub-agent or skill check) is `SPEC_INVALID`; for version 2 the server also
 checks the `runtime/` and `skill/` refs' shape (at most 10 skills, one version each), each
@@ -1392,7 +1390,7 @@ status words, a note, a limit below 50 or an unusable runtime give the fake CLI 
 has been listed, previewed or created from a real registry**, and no agent built on a version
 other than `runtime/adk@1.4.0` has been created from the console.
 
-### Agents (#823, second part): on `main`, not in a published preview
+### Agents (#823, second part)
 
 **Agents** (in the sidebar, under Home) lists every deployment of every stack on this machine
 from one `agentbreeder list --all --json`, which reads the default state and every stack's state
@@ -1482,7 +1480,7 @@ listings, pairing release rows, rollbacks, the 1,000-row cut, `stack.yaml` error
 values, a symlinked `stack.yaml`). Not yet run against real deployments; that is the M7
 verification.
 
-### The framework badge and filter (#1085 S2): on `main`, not in a published preview
+### The framework badge and filter (#1085 S2)
 
 Wherever an agent appears outside Build, the framework it runs is one neutral text badge with the
 framework's own name (owner decisions C4 and C8: no logos), from `GET /api/runtimes`. That route
@@ -1523,12 +1521,12 @@ code-mode agent waits for code mode (F8). A version the registries do not list a
 Tested with Playwright against the fake CLI (`tests/ui/test_framework_badge.py`, axe in light and
 dark), with node unit tests (`tests/js/framework.test.mjs`, the router's query) and on the server
 (`/api/runtimes`, `framework` in a turn). The LangGraph and CrewAI rows in these tests are a
-scripted `registry runtimes` answer. `runtime/langgraph@1.0.0` is on `main` (#1163). The fresh-wheel run
+scripted `registry runtimes` answer. `runtime/langgraph@1.0.0` is built in (#1163). The fresh-wheel run
 (`superpowers/verification/verify-langgraph-adk150.md`) listed a real LangGraph deployment in
 Agents with its badge and tried it in Try it; no `MODEL_STEP_LIMIT` reached Try it from a real
 runtime. Not run against real deployments.
 
-### Registry ▸ Runtimes and conformance (#1085 S3): on `main`, not in a published preview
+### Registry ▸ Runtimes and conformance (#1085 S3)
 
 **Registry ▸ Runtimes** lists every `runtime/` version in the project's search roots, one row per
 version, from `agentbreeder registry runtimes --project DIR --json` (`GET
@@ -1575,7 +1573,7 @@ node unit tests (`tests/js/conformance.test.mjs`), the server (`tests/test_cente
 and the CLI (`registry conformance`). The reports are scripted: **no conformance run has happened
 on a real Docker engine**, and none was started from the console.
 
-### Traces (#907, console half): on `main`, not in a published preview
+### Traces (#907, console half)
 
 An agent's detail has a **Traces** tab after Logs. It lists one deployment's recent traces from
 the stack's Phoenix through `traces ID --stack DIR --environment ENV --last N --json` (a fixed
@@ -1614,7 +1612,7 @@ after the reply; reads in the first seconds can be partial, #1010), and an eval 
 reached from Releases, Eval report, the case's Trace spans. Token totals count each model call
 twice (#1009).
 
-### LLM cost (#906, console half): on `main`, not in a published preview
+### LLM cost (#906, console half)
 
 Home's **LLM cost** card shows one registered project's model spend: the project in scope first,
 with a **Project** picker when there are several. It shows the total with its currency, the calls
@@ -1661,7 +1659,7 @@ Northwind against a live gateway (2026-11-15, `906-cost.md`): Home's card and th
 card showed the same figures as `cost` and a SQL sum of LiteLLM's spend log (USD 0.264939, 260
 calls; the agent's own keys USD 0.202319).
 
-### Docker-down blocker (#822, M6, first part): on `main`, not in a published preview
+### Docker-down blocker (#822, M6, first part)
 
 While Docker is not reachable, every signed-in screen shows a blocker at the top of the page:
 "Docker is not reachable.", doctor's own message, the remedy (start Docker, then run
@@ -1690,7 +1688,7 @@ The service controls, the usage child and the Home services table follow below. 
 the blocker clears without a reload) is batched with the milestone verifications; the UI tests run
 it against the fake CLI.
 
-### Service controls (#822, M6, second part): on `main`, not in a published preview
+### Service controls (#822, M6, second part)
 
 Each service name on **Services** links to its detail, `#/services/NAME` ("Service litellm"; the
 sidebar keeps Services current). It shows the service's **Config** from `services status --json`
@@ -1723,7 +1721,7 @@ malformed bodies and names, coded refusals, unexpected answers, a running job an
 on the project). Not yet run against real Docker; that is the M6 acceptance (`services restart
 litellm` restarts only that container).
 
-### Service usage feed (#822, M6, third part): on `main`, not in a published preview
+### Service usage feed (#822, M6, third part)
 
 `GET /api/projects/ID/usage` returns the project's usage history: `{running, window, samples,
 disk, dropped}`. The first request starts one `agentbreeder services usage DIR --follow --json`
@@ -1756,7 +1754,7 @@ plumbing.
 The Home services table and the service detail's Usage tab, which read this route, follow below.
 The tests run the route, the idle stop, the failure path and a SIGKILLed console against a fake CLI.
 
-### Home services and the Usage tab (#822, M6, fourth part): on `main`, not in a published preview
+### Home services and the Usage tab (#822, M6, fourth part)
 
 **Home** has a **Services** table across every registered project, one row per stack service:
 its name (a link to its detail, which also puts that project in scope), the project, a status
@@ -1800,7 +1798,7 @@ real Docker (its 5 services with usage updating within 10 seconds, the blocker w
 `services restart litellm` restarting only that container) is batched with the milestone
 verifications and recorded in `docs/superpowers/verification/M6.md` once it has run.
 
-### Container events and failed jobs (#821, third part): on `main`, not in a published preview
+### Container events and failed jobs (#821, third part)
 
 `GET /api/projects/ID/watch` returns `{running, status, events, held, dropped}`. The first
 request starts one `agentbreeder watch --stack PROJECT --json --record` child for that project
@@ -1845,7 +1843,7 @@ approval and gate exits, with a planted value never stored), with Playwright aga
 (events on Home, a new event re-reading status, a failed watch, axe in light and dark), and with
 `node --test` for the wording. Not yet run against real services: that is the M5 acceptance.
 
-### Coded failures in job rows (#1042): on `main`, not in a published preview
+### Coded failures in job rows (#1042)
 
 When a job fails and the CLI's last line is its own `[CODE] message`, the console keeps that
 line with the job (`failure_code`, `failure_message` on the job rows: redacted as the log is,
@@ -1887,12 +1885,12 @@ It binds `127.0.0.1` only, checks the exact `Host`, needs a per-tab session from
 (a header, because browsers send cookies to every port on `127.0.0.1`), and on every request a
 custom header, same-origin `Origin` for writes, JSON bodies and a strict content
 security policy. Provider keys go to a private file for the one job that needs it. Job logs go through
-the CLI's redactor (`agentbreeder.redaction`; on `main`, not in a published preview): a key's value
+the CLI's redactor (`agentbreeder.redaction`): a key's value
 (4 characters or more) and its base64, URL-encoded and JSON-escaped forms, and the password in
 any `scheme://user:password@host`, become `[redacted]`; another encoding of a value echoed by a
 tool would not be caught.
 
-### Console foundation (#815): on `main`, not in a published preview
+### Console foundation (#815)
 
 - **One route table.** Every API request passes the same checks, in this order, before any handler
   runs: the exact `Host`; the `X-AgentBreeder-Center` header and `Sec-Fetch-Site: same-origin`
@@ -1970,7 +1968,7 @@ tool would not be caught.
   (at most 20,000 lines of 4,000 characters), for the last 100 finished jobs, not chained, so a
   local user can edit it. Job options (such as which deployment a `remove` targeted) are not
   stored. Sign-in events arrive with the password milestone. `registry edit` and `agent set-ref`
-  (CLI on `main`; the console's editors come later) change only the project's files (and git
+  (the console's editors run the same commands) change only the project's files (and git
   history, if you commit them); the console will keep no record of them.
 - **Reads of project files run in the server.** Registry versions (`registry list`),
   `agent.yaml`, `agent.lock` and where a version is declared and locked (`registry used-by`) are
@@ -1994,7 +1992,7 @@ tool would not be caught.
 policy drift, not a local admin. A project is code. Building it runs its Dockerfile in Docker, so add
 only projects you trust. Local endpoints are unauthenticated.
 
-### Browser-side guards (#816): on `main`, not in a published preview
+### Browser-side guards (#816)
 
 A console session can build and run project code, so whatever reaches the page must not be able to
 run as script. These guards are a primary control, not hardening (console spec §10.1 I1):
@@ -2045,7 +2043,7 @@ Local clusters only. `kind` is the verified path.
   is checked against the deployment's audit event) exist for later providers and are not used by
   `kind`. That check compares two tables of the same state file; it is not tamper-evidence,
   since whoever can write the file can edit both. Unit-tested; the `kind` lifecycle regression
-  for it is written and not yet run (on `main`, not in a published preview).
+  for it is written and not yet run.
 - The agent runs as UID 65532 with a read-only root filesystem, no capabilities, resource limits and
   no service account token. Secrets are mounted read-only and go to `kubectl` on stdin. Images are
   referenced by digest.
@@ -2055,12 +2053,11 @@ Local clusters only. `kind` is the verified path.
   (`kubernetes.agents_cidrs`, which `cluster up` records) only. Its opt-in `kind` test passed once
   ([the record](superpowers/verification/kind-optin-2026-11-19.md)), and each of those runtimes'
   Northwind ports passed 61/61 on `kind` ([runtimes.md](runtimes.md)); see
-  [Kit egress](local-deployment.md#kit-egress) (#1083 F1b, on `main`, not in a published
-  preview).
+  [Kit egress](local-deployment.md#kit-egress) (#1083 F1b).
 
 ### Restricted accounts and admission policies (#770 K2, preview, local kind)
 
-On `main`, not in a published preview. Unit-tested, with the policies' CEL evaluated in-process by
+Unit-tested, with the policies' CEL evaluated in-process by
 `cel-python` against objects defaulted the way the API server is documented to default them. The
 opt-in `kind` test (`tests/test_kind_admission_docker.py`) first ran on 2026-11-21 and failed
 (#1204). After the fix it passed, 80 of 80, on 2026-11-21: kind 0.33.0, node
@@ -2186,7 +2183,7 @@ server and kubelet ports to agents on that network; both require credentials. Th
 is the only way in: there is no public endpoint. This shows the deployer working, it is not a
 production design. Helm, external secret stores and real-cluster certification are tracked in #770.
 
-### Other cluster providers and the services chart (#771 K1, #772 K3): on `main`, not in a published preview
+### Other cluster providers and the services chart (#771 K1, #772 K3)
 
 Nothing in this section has run against a production cluster, on GKE or on any managed
 Kubernetes. `kind` remains the only provider that deploys.

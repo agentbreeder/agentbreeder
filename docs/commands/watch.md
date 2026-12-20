@@ -10,6 +10,6 @@ Stack services match by the stack label (one-shot `init` and `bootstrap` steps a
 
 Labels are not authenticated: a container on the same Docker engine can claim this stack's labels, so events are best effort. It stops, with its `docker events` child, on the end of a non-terminal stdin, SIGTERM, SIGHUP or Ctrl-C, as `logs --follow` does; if `docker events` ends by itself it fails with `DOCKER_EVENTS_FAILED`.
 
-`--record` also stores `died` and `unhealthy` events (on `main`, not in a published preview).
+`--record` also stores `died` and `unhealthy` events.
 
 Flags: `agentbreeder watch --help`.

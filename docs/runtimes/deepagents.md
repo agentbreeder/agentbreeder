@@ -1,6 +1,6 @@
 # `runtime/deepagents@1.0.0`
 
-**Status:** on `main` (#1083 F5), not in a published preview. Run end to end on macOS x86_64
+**Status:** in `3.0.0a4` (#1083 F5). Run end to end on macOS x86_64
 (2026-11-20): Northwind passed its 61-case eval gate on local Docker and on `kind`, and
 `agentbreeder conformance` gave 26 pass, 0 fail and 13 not run of 39. On real Gemini, the `task`
 sub-agent's calls counted against the turn's cap, the file tools saw only the turn's state, and

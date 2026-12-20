@@ -1,7 +1,5 @@
 # Saved eval reports (`agentbreeder evals`)
 
-On `main`, not in a published preview (#932).
-
 ```
 agentbreeder evals list [--project DIR | --output DIR] [--agent NAME] [--json]
 agentbreeder evals show [RUN] [--project DIR | --output DIR] [--agent NAME]
@@ -22,7 +20,7 @@ viewer").
 
 ## Sub-agent and skill rules, and tags
 
-On `main`, not in a published preview (#1058, #1059). The rules a case may use
+The rules a case may use
 (`subagents_include`, `subagents_exclude`, `subagent_tools_include`, `skills_loaded`,
 `skills_not_loaded`), case `tags` and `evals.tag_threshold` are described under "Eval and
 release" in [`agent-yaml.md`](agent-yaml.md#eval-and-release). `runtime/adk@1.5.0` sends

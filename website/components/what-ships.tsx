@@ -2,14 +2,13 @@ import Link from 'next/link';
 import { CheckIcon, CircleIcon } from './icons';
 
 // Every "works" row was exercised end to end against main (macOS, Docker Desktop) on
-// 2026-11-07, unless the row says otherwise. Rows titled "On main, coming in 3.0.0a4" are not in
-// a published package; the release lane relabels them after the public-registry run. Keep this list in step with
+// 2026-11-07, unless the row says otherwise. Keep this list in step with
 // ARCHITECTURE.md: claim nothing here that a test run hasn't shown.
 const WORKS: { title: string; detail: string }[] = [
   {
     title: 'Preview: install from PyPI and npm',
     detail:
-      '3.0.0a3 with pip, uvx or npx, pinned to the exact version. Run from the public registries on macOS on 2026-11-16: quickstart on all three, and Northwind 61/61 through the CLI from pip. On Linux (Ubuntu 24.04), only install and --version on all three, and doctor on pip.',
+      '3.0.0a4 with pip or uvx, pinned to the exact version; npx still runs 3.0.0a3. From PyPI on macOS (Apple silicon) on 2026-12-20: quickstart with pip and uvx, and the website guide (a new agent, documents, a tool, a sub-agent) with pip and Gemini. Northwind last ran from PyPI on 3.0.0a3 (61/61). On Linux, only install and --version.',
   },
   {
     title: 'Manifest validation and doctor',
@@ -64,19 +63,19 @@ const WORKS: { title: string; detail: string }[] = [
       'promote deploys an audited release by digest to a local kind cluster. Northwind passed 61/61 there from a checkout on 2026-11-10, under the restricted Pod Security level, with network policy measured, and 61/61 again from 3.0.0a2 on 2026-11-11. No production cluster has been tested.',
   },
   {
-    title: 'On main, coming in 3.0.0a4: more frameworks',
+    title: 'Preview: more frameworks',
     detail:
-      'Runtimes for LangGraph, the OpenAI Agents SDK, Deep Agents and CrewAI, with default-deny egress. Northwind passed 61/61 on each, on local Docker and kind, on macOS (2026-11-19 and 20). Only the LangGraph starter (and one tool, with Gemini) is verified; a conformance check runs 26 of 39 checks, so no runtime is called conformant. Not in a published package yet.',
+      'Runtimes for LangGraph, the OpenAI Agents SDK, Deep Agents and CrewAI, with default-deny egress. Northwind passed 61/61 on each, on local Docker and kind, on macOS (2026-11-19 and 20). Only the LangGraph starter (and one tool, with Gemini) is verified; a conformance check runs 26 of 39 checks, so no runtime is called conformant. Not run again from the published package.',
   },
   {
-    title: 'On main, coming in 3.0.0a4: sub-agents and skills',
+    title: 'Preview: sub-agents and skills',
     detail:
-      'runtime/adk@1.5.0 runs sub-agents and instruction-pack skills, with per-sub-agent cost and per-tag eval rates. Run end to end once each on macOS with Gemini (2026-11-19). Not in a published package yet.',
+      'runtime/adk@1.5.0 runs sub-agents and instruction-pack skills, with per-sub-agent cost and per-tag eval rates. Run end to end once each on macOS with Gemini (2026-11-19). One sub-agent also ran from the published 3.0.0a4, on runtime/adk@1.5.1.',
   },
   {
-    title: 'On main, coming in 3.0.0a4: console sign-in',
+    title: 'Preview: console sign-in',
     detail:
-      'Password sign-in, Settings, re-auth and notifications in the local console, clicked through in Chrome via Playwright on macOS (2026-11-20). Still one user on one machine. Not in a published package yet.',
+      'Password sign-in, Settings, re-auth and notifications in the local console, clicked through in Chrome via Playwright on macOS (2026-11-20). Still one user on one machine. Not run again from the published package.',
   },
   {
     title: 'MCP egress sidecar (opt-in)',
@@ -86,11 +85,11 @@ const WORKS: { title: string; detail: string }[] = [
 ];
 
 const NOT_YET: string[] = [
-  'Cloud or production deploy targets (AWS, GCP, Azure, a real Kubernetes cluster). On main, the token cluster provider, admission policies and a services Helm chart exist but have not run on a real cluster',
+  'Cloud or production deploy targets (AWS, GCP, Azure, a real Kubernetes cluster). The token cluster provider, admission policies and a services Helm chart exist but have not run on a real cluster',
   'A multi-user control center or a versioned management API',
   'Authenticated invocation of deployed agents',
-  'A final 3.0.0: 3.0.0a3 is an alpha, with no stability promise',
-  'Verified Linux runs: on Ubuntu 24.04 with 3.0.0a3, install and --version passed on all three paths and doctor on pip, but quickstart and Northwind have only run on macOS with Docker Desktop (Windows is unsupported)',
+  'A final 3.0.0: 3.0.0a4 is an alpha, with no stability promise',
+  'Verified Linux runs: install and --version passed with 3.0.0a4 from pip, but quickstart and Northwind have only run on macOS with Docker Desktop (Windows is unsupported)',
 ];
 
 export function WhatShips() {
@@ -104,7 +103,7 @@ export function WhatShips() {
         <p className="ab-lede mb-12 max-w-[620px]">
           AgentBreeder is a focused rebuild, available as the{' '}
           <Link href="/docs/install" className="ab-link">
-            3.0.0a3 alpha preview
+            3.0.0a4 alpha preview
           </Link>
           . This is the complete list of what it does, and what it doesn&apos;t do yet.
         </p>

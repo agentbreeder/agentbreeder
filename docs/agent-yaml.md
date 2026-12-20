@@ -38,6 +38,8 @@ traces: otlp
 evals: {ref: eval/northwind-golden@1.0.1, threshold: 1.0, retries: 1}
 ```
 
+`traces: otlp` also needs a trace proxy in the stack; see [traces.md](traces.md).
+
 `guardrails:` (optional, at most 10, #1053) names agent guardrails that the environment's gateway
 config defines with `default_on: false`, for example `guardrails: [agent-ip-block]`. They run on
 this agent's model calls through the gateway (chat completions and embeddings) in addition to the
@@ -58,11 +60,11 @@ as `runtime/adk@1.0.6` (`MCP_RUNTIME_UNSUPPORTED`). It also refuses MCP tool nam
 clash: the same name from two servers, a function tool or knowledge search (`MCP_TOOL_CLASH`),
 or a name the runtime reserves (`MCP_TOOL_RESERVED`; for `runtime/adk`, the names ADK skips).
 
-On `main`, not in a published preview (#1083 F1): `build` takes these facts from the pinned
+In the published preview (#1083 F1): `build` takes these facts from the pinned
 runtime version, not from the engine. The capabilities (`mcp`, `knowledge`, `notes`, …), the
 limits (how many knowledge sets, tools and MCP servers) and the reserved tool names are keys of
 the runtime's `manifest.yaml`; see
-[Runtime versions](registry.md#runtime-versions-on-main-not-in-a-published-preview). `agent.yaml`
+[Runtime versions](registry.md#runtime-versions). `agent.yaml`
 itself allows up to 5 `knowledge:` entries, 50 tools and 10 MCP servers, and `build` refuses more
 than the runtime takes (`RUNTIME_LIMIT`), `knowledge:` on a runtime without `knowledge`
 (`RUNTIME_NO_KNOWLEDGE`) and `memory.notes: true` on one without `notes` (`RUNTIME_NO_NOTES`).
@@ -102,9 +104,9 @@ every tool of the built-in `mcp/github` and `mcp/playwright` through the relay t
 upstream, with a fake gateway asking for the tools (`tests/test_mcp_builtins_live.py`, #748,
 2026-11-09). The full `deploy` path with a real model is not verified yet.
 
-`skills:` (optional, at most 10, on `main`, not in a published preview) lists skills by registry
+`skills:` (optional, at most 10) lists skills by registry
 ref, one version per name: `- {ref: skill/refund-policy@1.0.0}` (see
-[registry.md](registry.md#skills-on-main-not-in-a-published-preview)). The refs are locked like
+[registry.md](registry.md#skills)). The refs are locked like
 any other. `build` refuses an agent with `skills:` on a runtime whose manifest does not list
 the `skills` capability (`RUNTIME_NO_SKILLS`), before the image is built or the lock is written.
 `runtime/adk@1.5.0` lists it and loads instruction packs (skills without scripts); see
@@ -117,7 +119,7 @@ the runtime checks at start; `agent.lock` keeps the hash of the whole registry v
 two differ on purpose. An agent file without `skills:` builds exactly as before; `validate
 --json` now prints `"skills": []` for it (and `"guardrails": []` when it has no `guardrails:`).
 
-`registries:` (optional, at most 10, on `main`, not in a published preview, #829) names git
+`registries:` (optional, at most 10, #829) names git
 repositories that hold registry versions, each pinned to a full commit SHA:
 `- {name: acme, git: https://github.com/acme/agent-registry.git, commit: <40 hex>, path: registry}`.
 Refs stay `kind/name@X.Y.Z`; `build` looks for them in `./registry`, then
@@ -125,10 +127,10 @@ Refs stay `kind/name@X.Y.Z`; `build` looks for them in `./registry`, then
 with different content in two places is `REF_CONFLICT`. A source must be in your trusted list
 first (`registry trust`), and with `registries:` the lock is version 2. Only `git` sources, and
 only `prompt`, `eval`, `knowledge` and `tool` versions, in this version. See
-[Remote registry sources](registry.md#remote-registry-sources-git-on-main-not-in-a-published-preview).
+[Remote registry sources](registry.md#remote-registry-sources-git).
 An agent file without `registries:` builds exactly as before (lock version 1).
 
-## Sub-agents (on `main`, not in a published preview)
+## Sub-agents
 
 `subagents:` (optional, at most 5) declares specialist agents that run in the **same container,
 turn and deployment** as the agent (#1058). The agent calls each one as a tool, `ask_<name>`,
@@ -277,7 +279,7 @@ the LiteLLM gateway, using the `openai/<alias>` route with `reasoning_effort` se
 
 ### `runtime/adk@1.2.0`
 
-On `main`, not in a published preview (#828). Northwind used it until the `1.3.0` relock; it
+In the published preview (#828). Northwind used it until the `1.3.0` relock; it
 released 61/61 on `1.2.0` from `main` (2b4e4cf, macOS, 2026-11-15), and in that run every `invoke`
 turn returned `cost_usd`, which added up, within rounding, to LiteLLM's spend log for the key's
 chat calls (see [`cost.md`](cost.md#per-turn-cost-runtimeadk120)). `1.2.0` is `1.1.0` (so it
@@ -308,7 +310,7 @@ reliable for honest tools and against the model, not against hostile tool code.
 
 ### `runtime/adk@1.3.0`
 
-On `main`, not in a published preview (#1030, #1034, #1039). Northwind uses it: from a wheel
+In the published preview (#1030, #1034, #1039). Northwind uses it: from a wheel
 of the relock branch in a clean sandbox (macOS, Docker Desktop, 2026-11-15) it released 61/61, a
 refund turn was served by `support-model`, a turn with the primary model broken in the sandbox's
 gateway config was served by the OpenRouter fallback (`fallbacks`, `served_by`, the `invoke` note
@@ -368,7 +370,7 @@ Northwind uses `1.3.0`.
 
 ### `runtime/adk@1.4.0`
 
-On `main`, not in a published preview (#1056, #1074, #1024 G2). The `new agent` starter uses it
+In the published preview (#1056, #1074, #1024 G2). The `new agent` starter uses it
 (its stack stays on `postgres-pgvector@1.1.0`). The runtime tests drive the real ADK, LiteLLM and
 OpenAI clients against a scripted gateway. One live run on macOS with Docker Desktop (2026-11-16,
 from a wheel built from the #1056 branch, a local copy of Northwind set to `1.4.0` behind the
@@ -422,7 +424,7 @@ evals were not run on `1.4.0`. `1.4.0` is `1.3.0` plus:
 
 ### `runtime/adk@1.5.0`
 
-On `main`, not in a published preview (#1058, #1059, #1106). Checked by the runtime's own tests
+In the published preview (#1058, #1059, #1106). Checked by the runtime's own tests
 (a scripted model, a fake gateway, the real relay in process) and stub-builder build tests, and
 **run end to end once on Docker Desktop with Gemini** (#1058, #1059 AC, from a wheel of `main`;
 `docs/superpowers/verification/1058-subagents.md` and `1059-skills-a.md`): an agent with two
@@ -554,7 +556,7 @@ knowledge on a sub-agent, the caps against a real model, skill reference files, 
 
 ### `runtime/adk@1.4.1` and `runtime/adk@1.5.1`
 
-On `main`, not in a published preview (#1190). `1.4.1` is `1.4.0` and `1.5.1` is `1.5.0` with a
+In the published preview (#1190). `1.4.1` is `1.4.0` and `1.5.1` is `1.5.0` with a
 dependency update, nothing else: opentelemetry 1.45.2 (pip-audit reports CVE-2026-114603 and
 CVE-2026-126360 against the 1.42.1 every earlier `runtime/adk` lock pins) and google-adk 2.14.0,
 the first ADK release that allows it. google-adk 2.14 emits a new span layout by default (no
@@ -602,7 +604,7 @@ running endpoint. A case passes when every rule check passes (sources, tools, re
 judge scores correctness at least 0.7.
 
 A case's `expect` takes `sources_any`, `tools_include`, `tools_exclude`, `must_match` and
-`must_not_match`, and (on `main`, not in a published preview) for sub-agents and skills
+`must_not_match`, and for sub-agents and skills
 `subagents_include`, `subagents_exclude`, `subagent_tools_include` (`{billing: [refund_request]}`),
 `skills_loaded` and `skills_not_loaded`. Any other `expect` key is refused when the eval set is
 loaded (`EVAL_INVALID`), so a misspelt rule no longer passes silently. The sub-agent and skill
@@ -635,16 +637,15 @@ needs approval, 5 eval gate failed. The steps:
    `deploy/<name>.eval-<run>.json`. Each failed case is also printed (and listed as
    `failed_cases` with `--json`): its id (up to 80 characters), the checks that failed and the
    judge's reason (up to 200 characters), with control characters removed. These excerpts come
-   from the model and the eval set, and they also appear in console job logs (on `main`, not in a
-   published preview).
+   from the model and the eval set, and they also appear in console job logs.
 5. Otherwise write the agent package `agent/<name>@X.Y.Z` into `./registry/agent/` (see
    below), write a release journal (the previous production and its manifest) to
    `<state-dir>/releases/<name>.json`,
    remove the old production, and deploy the **exact evaluated image**.
 6. If the new production fails to start, restore the previous one.
 
-**The agent package** (on `main`, not in a published preview; format in
-[`registry.md`](registry.md#agent-packages-in-progress-on-main-not-in-a-published-preview)).
+**The agent package** (format in
+[`registry.md`](registry.md#agent-packages-in-progress)).
 Each release writes one immutable registry version, `./registry/agent/<name>/<X.Y.Z>/`, holding
 the released `agent.yaml`, a redacted copy of `agent.lock`, and `package.json` (image ID and
 platform, input hashes, eval summary, deploy template).
@@ -685,8 +686,7 @@ visible escapes (`--raw` prints them as they are). Redaction is best effort: it 
 stack's stored secrets, every live deployment's secret copies and the `agentbreeder secret`
 values, in their literal, base64 (also inside a larger base64 string), URL-quoted and
 JSON-escaped forms, and passwords in URLs; a value hashed, compressed or split across lines is
-not found, and the short-lived eval judge key is not covered (on `main`, not in a published
-preview).
+not found, and the short-lived eval judge key is not covered.
 
 With `--json`, release adds these keys when they apply:
 
@@ -702,15 +702,15 @@ With `--json`, release adds these keys when they apply:
 
 Production that already runs the built image counts as released only when the audit log has a
 `release/promoted` row for that image and manifest, at no lower a threshold (and, when
-`evals.tag_threshold` is set, no lower a tag threshold) and with the same eval set as now, and (on `main`) that row names a package still present in the project. Rows
+`evals.tag_threshold` is set, no lower a tag threshold) and with the same eval set as now, and that row names a package still present in the project. Rows
 written before packages existed do not count for `release`, which evaluates the image again and
 records a packaged release; `promote` still accepts them. Otherwise (for example after a plain `deploy` of the production manifest),
 release warns, evaluates the same image as a candidate, and on a pass records the release
 without replacing production; on a fail it exits 5 and says to `remove ID --local` (and
 `--rollback` only when a release journal with a previous production exists). It never removes
-production on its own (on `main`, not in a published preview).
+production on its own.
 
-Messages that name their fix (on `main`, not in a published preview): `LOCK_STALE` says to run
+Messages that name their fix: `LOCK_STALE` says to run
 `agentbreeder build` (release builds with `--locked`, which never updates `agent.lock`);
 `REF_UNPINNED` on release says how to publish a path ref as a registry version; and
 `CONTEXT_ENVIRONMENT_UNKNOWN` or `MODEL_ACCESS_UNCONFIGURED` suggest `--stack DIR` when a

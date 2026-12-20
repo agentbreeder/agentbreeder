@@ -1,6 +1,6 @@
 # LLM cost (`agentbreeder cost`)
 
-On `main`, not in a published preview (#906).
+In the published preview (#906).
 
 ```
 agentbreeder cost [--stack DIR [--environment ENV] | --state-dir DIR]
@@ -81,8 +81,7 @@ key as `eval run <run>`.
 ```
 
 `kind` is `deployment`, `eval` (with `run` instead of the deployment fields) or `unknown` (with
-`id` only). `cached_prompt_tokens` (`CACHED IN` in the table; #1056, on `main`, not in a published
-preview) is the part of the prompt tokens the provider reported reading from its cache, as LiteLLM
+`id` only). `cached_prompt_tokens` (`CACHED IN` in the table; #1056) is the part of the prompt tokens the provider reported reading from its cache, as LiteLLM
 recorded it in each spend log row (`additional_usage_values.cache_read_input_tokens` or
 `usage_object.prompt_tokens_details.cached_tokens`, whichever is larger); a row whose figure is
 above its own prompt tokens counts 0. Nothing is estimated, and the USD is LiteLLM's figure, which
@@ -92,7 +91,7 @@ replaced and the counts and USD right-aligned (USD to 6 decimals in the table, 8
 
 ### Per sub-agent (`--by subagent`)
 
-On `main`, not in a published preview (#1058). `runtime/adk@1.5.0` sends the tag. In the
+In the published preview (#1058). `runtime/adk@1.5.0` sends the tag. In the
 sub-agents acceptance run (macOS x86_64, Docker Desktop, Gemini, 2026-11-19), the reply's
 per-sub-agent cost equalled LiteLLM's spend rows grouped by this tag exactly, and `cost --by
 subagent` printed the same split
@@ -182,15 +181,14 @@ The console (`agentbreeder up`) runs `cost --stack DIR --environment ENV --since
 --json` for a project's **LLM cost** card on Home and for an agent's Overview (its own deployment
 keys, removed ones included). It shows the currency, the window and the time it was read, and
 labels the amounts as LiteLLM spend, not a bill. See
-[`command-center.md`](command-center.md#llm-cost-906-console-half-on-main-not-in-a-published-preview)
-(on `main`, not in a published preview). In the 2026-11-15 Northwind run above, both cards showed
+[`command-center.md`](command-center.md#llm-cost-906-console-half). In the 2026-11-15 Northwind run above, both cards showed
 the same figures as `cost` and the spend log.
 
 ## Per-turn cost (`runtime/adk@1.2.0`)
 
 Spend logs arrive about a minute late, so a turn's cost comes from the runtime: LiteLLM returns
 each call's cost in its `x-litellm-response-cost` response header, and `runtime/adk@1.2.0`
-(#828, on `main`, not in a published preview) adds those headers up over the turn's model calls
+(#828) adds those headers up over the turn's model calls
 and returns the total in the turn body (`invoke --json`'s `response`), next to the counts:
 
 ```json
@@ -215,7 +213,7 @@ key's 7 cost 0.0000144 in all); this was not checked call by call. See
 When a deployment key's `max_budget` (from `model.budget_usd` or the environment's ceiling) is
 spent, LiteLLM refuses the next call with `budget_exceeded`. LiteLLM checks the budget before
 each call, against the spend so far, so the turn that crosses the budget still completes.
-`runtime/adk@1.3.0` (#1034, on `main`, not in a published preview) answers the refused turn with
+`runtime/adk@1.3.0` (#1034) answers the refused turn with
 `MODEL_BUDGET_EXCEEDED` (HTTP 402), whose message says to raise `model.budget_usd` or wait for the
 budget period to reset. A rate limit (`rpm`) still hit after the runtime's bounded wait (10 s per
 turn) is `MODEL_RATE_LIMITED` (429, with `retry_after_s`). `1.2.0` and earlier answer both with a

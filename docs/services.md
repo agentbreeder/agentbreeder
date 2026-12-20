@@ -23,7 +23,7 @@ agentbreeder services down --purge --yes                       # remove everythi
 
 `agent.yaml` doesn't change and still grants nothing. `services up` writes the operator config
 for a **local demo environment** outside the repo, and `--stack DIR` points `build`, `deploy`,
-`eval`, `release`, `status`, `remove` and `reconcile` at it. When `--stack DIR` cannot be resolved, every command that takes it (except `cluster` and `watch`, whose `--stack` names the project) prints a coded line on stderr (for example `STACK_MISSING`, `STACK_INVALID`, `STACK_ENVIRONMENT`, `STACK_NOT_UP`, or `STACK_UNREADABLE` when the directory cannot be read) and, with `--json`, `{"schema_version": 1, "error": {"code", "message"}}` on stdout; exit 2 (on `main`, not in a published preview).
+`eval`, `release`, `status`, `remove` and `reconcile` at it. When `--stack DIR` cannot be resolved, every command that takes it (except `cluster` and `watch`, whose `--stack` names the project) prints a coded line on stderr (for example `STACK_MISSING`, `STACK_INVALID`, `STACK_ENVIRONMENT`, `STACK_NOT_UP`, or `STACK_UNREADABLE` when the directory cannot be read) and, with `--json`, `{"schema_version": 1, "error": {"code", "message"}}` on stdout; exit 2.
 
 ## `stack.yaml`
 
@@ -132,8 +132,7 @@ agentbreeder services start|stop|restart [DIR] NAME [--yes] [--json]   # one con
   health check gets 180 s; if its container is still running then (a cold start on a busy
   engine), `up` says so and waits up to 240 s more. A container that exited fails at once
   with `SERVICE_UNHEALTHY`. Started services are kept, and every `up` checks each service's
-  health again, so running it again with the same flags (`--yes` included) continues (on `main`,
-  not in a published preview).
+  health again, so running it again with the same flags (`--yes` included) continues.
 - **The grant** lists every service with its image (built-in or project), egress, which networks
   can reach it, its `127.0.0.1` ports, imported variable names, the wiring, what agents receive,
   the gateway's models and where each provider key goes, and the demo identities.
@@ -141,7 +140,7 @@ agentbreeder services start|stop|restart [DIR] NAME [--yes] [--json]   # one con
   data volumes. `--purge --yes` deletes everything `up` made: volumes, built service images, and
   the state directory (generated secrets, operator config, deploy history), so the next `up`
   starts from scratch. Both refuse while a deployment in the stack is still active
-  (`agentbreeder remove ID --local --stack .` first). On `main`, not in a published preview
+  (`agentbreeder remove ID --local --stack .` first). In the published preview
   (#1048): `down` also removes the stack's networks that Compose leaves behind. Compose removes
   only the networks the current compose file names, so a dropped `mcp:` entry's private network
   (`agentbreeder-<stack-id>-mcp-<name>`) used to stay, as did any network from an earlier
@@ -168,7 +167,7 @@ agentbreeder services start|stop|restart [DIR] NAME [--yes] [--json]   # one con
   so the first command lists them all.
 
   Running `agentbreeder services down` in the project removes its stack's leftovers itself.
-- **`start`, `stop` and `restart`** (on `main`) act on one existing container through
+- **`start`, `stop` and `restart`** act on one existing container through
   `docker compose`, without re-rendering or recreating anything. `stop` and `restart` refuse
   (`SERVICE_IN_USE`) while deployments use the stack, unless `--yes`. Every write (`up`, `down`,
   `plan`, these three, `cluster up|down`) holds a per-stack lock; a second one fails at once with
@@ -263,7 +262,7 @@ Phoenix's UI: sign in as `admin@localhost` with the password in the stack state 
 
 ### Ollama on this machine (preview)
 
-On `main`, not in a published preview (#1025 O1). `service/litellm@1.2.0` can serve aliases from
+In the published preview (#1025 O1). `service/litellm@1.2.0` can serve aliases from
 Ollama running on the operator's own machine, with no key:
 
 ```yaml
@@ -319,7 +318,7 @@ blocks the gateway's network egress to metadata addresses (residual R3).
 
 ### Vertex AI (preview, config-only)
 
-On `main`, not in a published preview (#1025 V1). **Not run against Vertex AI:** no real
+In the published preview (#1025 V1). **Not run against Vertex AI:** no real
 service-account key was available, so no model call, embedding, `release` or `cost` line has
 been seen for a Vertex alias, and `new agent --model vertex` reports `verified: false`. What ran
 is the config review, `services up` with a fake Docker, and the launcher's checks, all in unit
@@ -405,7 +404,7 @@ for `chat` and `judge`.
 
 ### Request parameters (`service/litellm@1.3.0`)
 
-On `main`, not in a published preview (#1105). An alias's provider, endpoint and credentials come
+In the published preview (#1105). An alias's provider, endpoint and credentials come
 from the reviewed gateway config only. Two controls keep a key on its own aliases' providers:
 
 - **Key routes, every gateway version.** Deploy and `eval` mint every key with `allowed_routes`
@@ -452,7 +451,7 @@ Anthropic key, and keys granted `a` only.
 
 ### Anthropic Messages route (`service/litellm@1.4.0`)
 
-On `main`, not in a published preview (#1089). Unit-tested; **not run** against the pinned
+In the published preview (#1089). Unit-tested; **not run** against the pinned
 image (the opt-in test below is written and has not been run). 1.4.0 is 1.3.0 with a new filter.
 The image, launcher and `service.yaml` are byte-identical to 1.3.0's. It adds LiteLLM's Anthropic
 Messages route (`/v1/messages`, call type `anthropic_messages`), which a runtime that declares
@@ -494,8 +493,7 @@ assert it.
 
 **Keys.** A key reaches `/v1/messages` only if its `allowed_routes` names it.
 `gateway_keys.key_routes(..., model_api="anthropic-messages")` adds `/v1/messages` to the chat
-and embeddings routes. On `main` nothing passes `model_api` yet: the deploy side, which reads
-`runtime.model_api` from the deploy manifest, is in the Claude Agent SDK runtime's PR (#1089 F7).
+and embeddings routes. Deploy passes `model_api` from the deploy manifest's `runtime.model_api` (#1089 F7).
 A key with `/v1/messages` on a 1.0.0 to 1.2.0 gateway would reach the route with no filter. On
 1.3.0 the filter refuses the route. Use 1.4.0 for such a deployment.
 
@@ -656,7 +654,7 @@ guardrail also checks the model's reply. Blocked turns reach the agent as the ga
 ([agent-yaml.md](agent-yaml.md#runtimeadk140)). One live run (2026-11-16, Northwind, macOS) showed
 this for a message with a US SSN, including the gateway blocking the turn's embedding call; the
 agent still stored that message in its own `turns` table and trace spans. `runtime/adk@1.5.0` (#1106) keeps a blocked turn's text out of the `turns` row and its spans, not out of the session; one live run with Presidio and Phoenix (2026-11-19, macOS, `docs/superpowers/verification/1106-blocked-turn-live.md`) confirmed it, with `1.4.0` as the control. The rest of G2 (reconcile drift, the
-runtime capability check) is still to come. On `main`, not in a published preview.
+runtime capability check) is still to come.
 
 ## Writing a service
 
@@ -784,7 +782,7 @@ What the relay does:
 
 ### What the audit log records about MCP tool calls
 
-Since `service/mcp-relay@1.0.2` (on `main`, not in a published preview), each `tools/call` from
+Since `service/mcp-relay@1.0.2`, each `tools/call` from
 an authenticated deployment, forwarded or refused, is recorded in the stack environment's
 hash-chained audit log as an `mcp_tool_call` row (the exceptions are under **Limits**):
 
@@ -888,7 +886,7 @@ reloads it without restarting. The first pin trusts what the upstream serves at 
 and asks before accepting it, and `--locked` refuses either change (`LOCK_STALE`). A changed
 version, origin, upstream or token endpoint also needs consent again, and its pins are redone.
 
-**Repin without a terminal** (#964; on `main`, not in a published preview). `agentbreeder
+**Repin without a terminal** (#964). `agentbreeder
 services pins DIR [--json]` probes every running relay and shows what a repin would pin: each
 new or changed definition in full (escaped, long lines wrapped with `↩` for display only), a
 diff against the pinned definition, the pins it would drop, and one review digest. `services up
@@ -902,13 +900,12 @@ reader. First pins still go through a plain `services up` (`MCP_PINS_NEED_UP`). 
 [`services`](commands/services.md).
 
 `agentbreeder mcp grant|revoke AGENT SERVER TOOL…` edits an agent's grant in `stack.yaml` for
-you; see [`mcp`](commands/mcp.md) (on `main`, not in a published preview).
+you; see [`mcp`](commands/mcp.md).
 
 `up` refuses to drop an `mcp:` entry while an active deployment uses it, or to start with an
 unreadable grant file (`MCP_GRANT_IN_USE`). A narrowed grant (`mcp revoke`) is applied even while a
 deployment holds the tool: from that `up` on, the relay refuses the tool to it
-(`TOOL_NOT_GRANTED`), and `up` prints a warning naming the agent and deployment (#1072, on `main`, not in a
-published preview). Release the agent without the tool, or its next deploy is refused
+(`TOOL_NOT_GRANTED`), and `up` prints a warning naming the agent and deployment (#1072). Release the agent without the tool, or its next deploy is refused
 (`MCP_TOOL_NOT_GRANTED`). Grant files live in `~/.agentbreeder/stacks/<id>/grants/<env>/<server>/`.
 A changed imported credential recreates the relay; open sessions then get 404 and initialize
 again. `--allow-project-mcp` must name an `mcp:` entry (`MCP_UNKNOWN`). `agentbreeder services
@@ -917,7 +914,7 @@ logs mcp-<name>` shows a relay's log lines.
 Dropping an `mcp:` entry removes its relay container on the next `up` (it holds the
 credential), unless an active deployment still uses it (`MCP_GRANT_IN_USE`). Other services
 dropped from `stack.yaml` keep running until `agentbreeder services down`, which also removes the
-relay's private network (#1048, on `main`).
+relay's private network (#1048).
 
 What the relay does **not** do:
 
@@ -951,7 +948,7 @@ config can only describe a local demo environment, and `up` refuses to overwrite
 
 Beside the bindings, `up` writes host-form database URLs into the environment's deploy state
 (`envs/<env>/state/secrets/`, 0600) for AgentBreeder's own commands on the host, never for an
-agent (on `main`, not in a published preview):
+agent:
 
 - `eval-database`: the `eval_database` reference, used by `release` to reset eval fixtures.
 - `agent-database`: the `DATABASE_URL` binding as seen from the host (`127.0.0.1:<port>` instead
@@ -971,8 +968,7 @@ deletes them; don't store your own secrets under these names.
 
 ## A Helm chart for a cluster (preview, not run)
 
-`agentbreeder services render DIR --cluster --environment ENV --out CHART` (#772 K3, on `main`,
-not in a published preview) writes a Helm 3 chart for the stack's services from the same plan as
+`agentbreeder services render DIR --cluster --environment ENV --out CHART` (#772 K3) writes a Helm 3 chart for the stack's services from the same plan as
 the Compose file. Nothing installs it yet (`services up --cluster` is K4), and no part of it has
 run on a cluster: `helm lint` and `helm template` were not run on its output (the opt-in test
 `AGENTBREEDER_HELM_TEST=1 python -m pytest tests/test_services_chart.py -k real_helm` is written,

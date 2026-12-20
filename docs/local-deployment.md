@@ -19,11 +19,11 @@ The local Docker lifecycle and fresh-install demo were verified on macOS with Do
 
 ## Kit egress
 
-On `main`, not in a published preview (#1083 F1b). **Not yet run on a real engine:** the unit
-tests use a scripted Docker and kubectl, and the opt-in real-engine tests
-(`AGENTBREEDER_DOCKER_TEST=1 pytest tests/test_kit_egress_docker.py`) are written but have not
-been run. No shipped runtime has `profile: kit`, so no manifest built today takes this path, and
-every other manifest deploys exactly as before (goldens in `tests/test_kit_egress.py`).
+In `3.0.0a4` (#1083 F1b). The opt-in real-engine tests
+(`AGENTBREEDER_DOCKER_TEST=1 pytest tests/test_kit_egress_docker.py`) passed on 2026-11-19 on macOS,
+on local Docker and `kind`
+([record](superpowers/verification/kind-optin-2026-11-19.md)). The LangGraph, OpenAI Agents SDK, Deep
+Agents and CrewAI runtimes have `profile: kit`; every `runtime/adk` manifest deploys exactly as before (goldens in `tests/test_kit_egress.py`).
 
 A manifest with `runtime: {profile: kit}` is deployed with default-deny egress.
 
@@ -122,9 +122,9 @@ recreates the agents network and refreshes a recorded `agents_cidrs` with it. A 
 
 ### Two-uid kit deployments
 
-On `main`, not in a published preview (#1089, owner decision D15). **Not run on a real engine**
-(unit tests use a scripted Docker and kubectl; the opt-in run is
-`tests/test_northwind_claude_agent_sdk_docker.py`). A kit manifest whose `runtime` also says
+In `3.0.0a4` (#1089, owner decision D15). Run on macOS on 2026-11-20 with Northwind on the Claude
+Agent SDK, on local Docker and `kind`
+([record](superpowers/verification/F7-claude-agent-sdk.md)). A kit manifest whose `runtime` also says
 `isolation: two-uid` gets, on top of the above, a **CLI container**: the agent's own image as uid
 65533 with `AGENTBREEDER_ROLE=cli-host`, `--network none`, no secret mount, no environment but its
 role, and the agent's other container flags. The agent and CLI containers share one 1 MB tmpfs
